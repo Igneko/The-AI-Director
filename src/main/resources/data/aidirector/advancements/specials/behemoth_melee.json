@@ -1,0 +1,29 @@
+{
+  "parent": "aidirector:specials/behemoth_down",
+  "display": {
+    "icon": {
+      "item": "aidirector:fire_axe"
+    },
+    "title": {
+      "translate": "advancement.aidirector.specials.behemoth_melee.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.specials.behemoth_melee.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "aidirector:achievement",
+      "conditions": {
+        "id": "behemoth_melee"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 1000
+  }
+}

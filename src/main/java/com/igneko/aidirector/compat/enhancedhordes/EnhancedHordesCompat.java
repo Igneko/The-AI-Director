@@ -114,6 +114,44 @@ public final class EnhancedHordesCompat {
         return spawned;
     }
 
+    /**
+     * Como {@link #spawnRing} pero solo en un abanico de ±80° alrededor de la dirección (dx, dz): la horda
+     * llega por un lado concreto (p. ej. la puerta de una sala). {@code prepare} se aplica a cada miembro.
+     */
+    public static int spawnArc(ServerLevel level, BlockPos center, double dx, double dz, int count, int minRadius, int maxRadius,
+                               @Nullable ServerPlayer target, java.util.function.Consumer<Mob> prepare) {
+        AIDirectorConfig.HordeSettings cfg = AIDirectorConfig.horde();
+        RandomSource random = level.getRandom();
+        double base = Math.atan2(dz, dx);
+        int spawned = 0;
+        int attempts = count * 14;
+        while (spawned < count && attempts-- > 0) {
+            double angle = base + (random.nextDouble() * 2 - 1) * Math.toRadians(80);
+            double dist = minRadius + random.nextDouble() * Math.max(1, maxRadius - minRadius);
+            int x = (int) Math.floor(center.getX() + 0.5 + Math.cos(angle) * dist);
+            int z = (int) Math.floor(center.getZ() + 0.5 + Math.sin(angle) * dist);
+            if (!level.hasChunkAt(new BlockPos(x, center.getY(), z))) continue;
+            BlockPos pos = findGround(level, x, center.getY(), z, cfg.verticalSearch());
+            if (pos == null || SafeZoneManager.zoneAt(level, pos) != null || tooCloseToPlayer(level, pos, cfg.safeRadius())) continue;
+            EntityType<? extends Mob> type = chooseType(level, pos, random);
+            if (!level.noCollision(type.getAABB(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5))) continue;
+            Mob mob = type.create(level);
+            if (mob == null) continue;
+            mob.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, random.nextFloat() * 360f, 0f);
+            ForgeEventFactory.onFinalizeSpawn(mob, level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null, null);
+            prepareHordeMember(mob, cfg);
+            prepare.accept(mob);
+            if (!level.addFreshEntity(mob)) continue;
+            Player victim = target != null ? target : level.getNearestPlayer(mob, 64);
+            if (victim != null && !victim.isCreative() && !victim.isSpectator()) {
+                mob.setTarget(victim);
+                mob.getNavigation().moveTo(victim, 1.2);
+            }
+            spawned++;
+        }
+        return spawned;
+    }
+
     private static boolean spawnMember(ServerLevel level, BlockPos pos, RandomSource random, AIDirectorConfig.HordeSettings cfg,
                                        @Nullable ServerPlayer target) {
         EntityType<? extends Mob> type = chooseType(level, pos, random);

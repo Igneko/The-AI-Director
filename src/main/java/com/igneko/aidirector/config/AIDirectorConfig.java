@@ -135,6 +135,7 @@ public final class AIDirectorConfig {
     private static final ForgeConfigSpec.BooleanValue SR_RESCUE_DEAD;
     private static final ForgeConfigSpec.IntValue SR_COOLDOWN;
     private static final ForgeConfigSpec.IntValue SR_TEAM_RADIUS;
+    private static final ForgeConfigSpec.BooleanValue SR_BROADCASTS;
     private static final ForgeConfigSpec.IntValue CRESCENDO_SECONDS;
     private static final ForgeConfigSpec.IntValue CRESCENDO_WAVE_SECONDS;
     private static final ForgeConfigSpec.IntValue CRESCENDO_WAVE_SIZE;
@@ -144,7 +145,8 @@ public final class AIDirectorConfig {
     public record SafeRoomSettings(boolean protectBlocks, boolean selfRepair, boolean resetBlackAndWhite,
                                    boolean reviveDowned, float minHealth, boolean setSpawn, boolean rescueDead,
                                    int cooldownMinutes, int teamRadius, int crescendoSeconds, int crescendoWaveSeconds,
-                                   int crescendoWaveSize, List<String> tier1Guns, List<String> tier2Guns) {}
+                                   int crescendoWaveSize, List<String> tier1Guns, List<String> tier2Guns,
+                                   boolean radioBroadcasts) {}
 
     // Escuadrón
     private static final ForgeConfigSpec.IntValue SQUAD_RANGE;
@@ -189,7 +191,7 @@ public final class AIDirectorConfig {
     private static volatile ItemSettings items = new ItemSettings(15, 3.2f, 8f, 0.6f, false, 60, 50f, 10);
     private static volatile SafeRoomSettings safeRoom = new SafeRoomSettings(true, true, true, true, 0f, true, true, 10, 160,
             60, 12, 10, List.of("tacz:uzi", "tacz:ump45", "tacz:hk_mp5a5", "tacz:m870", "tacz:db_short"),
-            List.of("tacz:ak47", "tacz:m4a1", "tacz:scar_l", "tacz:spas_12", "tacz:m1014", "tacz:aug"));
+            List.of("tacz:ak47", "tacz:m4a1", "tacz:scar_l", "tacz:spas_12", "tacz:m1014", "tacz:aug"), true);
     private static volatile SquadSettings squad = new SquadSettings(256, true, true, true);
     private static volatile HordeSettings horde = new HordeSettings(30, 60, 8.0, 12, 0.15, true, 15, 6, 3);
 
@@ -380,6 +382,8 @@ public final class AIDirectorConfig {
                 .defineInRange("checkpointCooldownMinutes", 10, 0, 1440);
         SR_TEAM_RADIUS = b.comment("Radio en el que deben estar los supervivientes vivos para contar como 'el equipo'")
                 .defineInRange("teamRadius", 160, 8, 4096);
+        SR_BROADCASTS = b.comment("La primera vez que alguien pasa junto a la radio de un refugio (4 bloques), emite una transmisión de campo con subtítulos")
+                .define("radioBroadcasts", true);
         CRESCENDO_SECONDS = b.comment("Duración por defecto de una alarma Crescendo")
                 .defineInRange("crescendoSeconds", 60, 5, 3600);
         CRESCENDO_WAVE_SECONDS = b.comment("Segundos entre oleadas durante un Crescendo")
@@ -488,7 +492,7 @@ public final class AIDirectorConfig {
                 SR_MIN_HEALTH.get().floatValue(), SR_SET_SPAWN.get(), SR_RESCUE_DEAD.get(), SR_COOLDOWN.get(),
                 SR_TEAM_RADIUS.get(), CRESCENDO_SECONDS.get(), CRESCENDO_WAVE_SECONDS.get(), CRESCENDO_WAVE_SIZE.get(),
                 ARMORY_TIER1.get().stream().map(String::trim).toList(),
-                ARMORY_TIER2.get().stream().map(String::trim).toList());
+                ARMORY_TIER2.get().stream().map(String::trim).toList(), SR_BROADCASTS.get());
         squad = new SquadSettings(SQUAD_RANGE.get(), SQUAD_TEAM_ONLY.get(), SQUAD_OUTLINES.get(), SQUAD_MARKERS.get());
     }
 }

@@ -235,6 +235,7 @@ final class PortBuilder {
         engineRoom(c);
         funnel(c);
         superstructure(c);
+        shipLoot(c);
         holds(c);
         deckCargo(c);
         forecastle(c);
@@ -495,6 +496,33 @@ final class PortBuilder {
         for (int x : new int[]{x0 + 3, x0 + 7}) c.fill(x, DK + 8, 32, x, DK + 8, 34, s(Blocks.IRON_BARS));
     }
 
+    /**
+     * Botín extra del barco: nido de francotirador en lo más alto del puente (rifles de gama alta),
+     * cofres en los alerones, el camarote del capitán y la radio, y taquillas en la cubierta.
+     */
+    private static void shipLoot(Canvas c) {
+        int x0 = SX0 + 26, x1 = SX0 + 37, z0 = 35, z1 = 58, roof = DK + 20;
+        if (c.touches(x0, z0 - 6, x1, z1 + 6)) {
+            // Nido en la cubierta superior, mirando a proa: sacos terreros, dos cofres y una caja de armería.
+            for (int z = 43; z <= 50; z++) c.set(x1 - 2, roof + 1, z, slab(Blocks.SMOOTH_SANDSTONE_SLAB, false));
+            c.container(x1 - 1, roof + 1, 44, facing(Blocks.CHEST, Direction.WEST), loot("port_sniper"));
+            c.container(x1 - 1, roof + 1, 49, facing(Blocks.CHEST, Direction.WEST), loot("port_sniper"));
+            c.crate(x1 - 1, roof + 1, 46, Direction.WEST, SupplyCrateBlock.Kind.ARMORY, false);
+            c.armorStand(x1 - 1, roof + 1, 47, Direction.EAST, new ItemStack(Items.CHAINMAIL_HELMET));
+            // Alerones del puente.
+            int y = DK + 17;
+            c.container(x1 - 3, y, z0 - 4, facing(Blocks.CHEST, Direction.NORTH), loot("port_tactical"));
+            c.container(x1 - 3, y, z1 + 4, facing(Blocks.CHEST, Direction.SOUTH), loot("port_tactical"));
+            // Camarote del capitán y sala de radio.
+            c.container(x0 + 5, DK + 13, z1 - 1, facing(Blocks.BARREL, Direction.UP), loot("port_commercial"));
+            c.container(x0 + 3, DK + 13, z0 + 2, facing(Blocks.BARREL, Direction.UP), loot("port_electronics"));
+            // Taquilla del comedor.
+            c.container(x0 + 1, DK + 1, z1 - 1, facing(Blocks.CHEST, Direction.EAST), loot("port_cargo"));
+        }
+        // Taquillas en la cubierta, junto a cada bodega.
+        for (int hx : HOLDS) c.container(hx + 3, DK + 1, 60, facing(Blocks.BARREL, Direction.UP), loot("port_cargo"));
+    }
+
     private static void holds(Canvas c) {
         for (int h = 0; h < HOLDS.length; h++) {
             int x0 = HOLDS[h], x1 = x0 + 27;
@@ -735,9 +763,8 @@ final class PortBuilder {
         c.fill(x + 4, apex, 79, x + 9, apex, 81, CRANE);
         c.set(x + 6, apex + 1, 80, s(Blocks.LIGHTNING_ROD));
         c.set(x + 7, apex + 1, 80, s(Blocks.REDSTONE_LAMP));
-        // Sala de máquinas sobre el pórtico (lado de tierra).
-        c.fill(x + 3, boom + 4, 92, x + 10, boom + 8, 100, WHITE);
-        c.fill(x + 3, boom + 6, 92, x + 10, boom + 6, 100, s(Blocks.LIGHT_BLUE_CONCRETE));
+        // Caseta de máquinas sobre la pluma: sala con ventanal azul, cabrestante, cuadro eléctrico y botín.
+        machineHouse(c, x, boom);
         // Cabina del operador colgada bajo la pluma, con botín de francotirador.
         int zc = 36 + (index % 3) * 6, cy = boom - 4;
         c.fill(x + 5, cy, zc, x + 8, boom - 1, zc + 3, s(Blocks.LIGHT_BLUE_STAINED_GLASS));
@@ -753,6 +780,42 @@ final class PortBuilder {
         Props.ladder(c, x + 1, G, top, 89, Direction.SOUTH);
         c.fill(x, top + 1, 89, x + 4, top + 1, 89, s(Blocks.IRON_BARS));
         c.set(x + 1, top + 1, 89, AIR);
+    }
+
+    /**
+     * Caseta de máquinas de una grúa STS (x+3..x+10, z 92..100): ventanal corrido tintado, cabrestante con
+     * cable, cuadro eléctrico, banco y un cofre de francotirador. Se sube por una escala desde la pasarela
+     * interior de la pluma.
+     */
+    private static void machineHouse(Canvas c, int x, int boom) {
+        int y0 = boom + 4, y1 = boom + 8, z0 = 92, z1 = 100;
+        c.fill(x + 3, y0, z0, x + 10, y1, z1, WHITE);
+        c.air(x + 4, y0 + 1, z0 + 1, x + 9, y1 - 1, z1 - 1);
+        for (int xx = x + 3; xx <= x + 10; xx++) {
+            for (int zz = z0; zz <= z1; zz++) {
+                boolean edge = xx == x + 3 || xx == x + 10 || zz == z0 || zz == z1;
+                boolean corner = (xx == x + 3 || xx == x + 10) && (zz == z0 || zz == z1);
+                if (edge && !corner) c.set(xx, y0 + 2, zz, s(Blocks.LIGHT_BLUE_STAINED_GLASS));
+                else if (corner) c.set(xx, y0 + 2, zz, s(Blocks.LIGHT_BLUE_CONCRETE));
+            }
+        }
+        c.fill(x + 4, y0, z0 + 1, x + 9, y0, z1 - 1, s(Blocks.SMOOTH_STONE));
+        // Escala desde la pasarela de la pluma (el cordón lateral de z=96 es macizo).
+        Props.ladder(c, x + 6, boom + 1, y0, 96, Direction.EAST);
+        // Cabrestante con el cable enrollado.
+        c.fill(x + 8, y0 + 1, z0 + 2, x + 9, y0 + 2, z0 + 5, s(Blocks.IRON_BLOCK));
+        c.fill(x + 8, y0 + 3, z0 + 2, x + 9, y0 + 3, z0 + 5, s(Blocks.CHAIN).setValue(ChainBlock.AXIS, Direction.Axis.Z));
+        c.set(x + 7, y0 + 1, z0 + 3, s(Blocks.GRINDSTONE));
+        // Cuadro eléctrico y consola.
+        for (int zz = z0 + 6; zz <= z1 - 1; zz++) {
+            c.set(x + 9, y0 + 1, zz, s(Blocks.POLISHED_BLACKSTONE));
+            c.set(x + 9, y0 + 2, zz, zz % 2 == 0 ? s(Blocks.REDSTONE_LAMP) : Props.LEVER);
+        }
+        c.set(x + 4, y0 + 1, z1 - 1, s(Blocks.SMITHING_TABLE));
+        c.container(x + 4, y0 + 1, z0 + 2, facing(Blocks.CHEST, Direction.EAST), loot("port_tactical"));
+        c.container(x + 4, y0 + 1, z0 + 3, facing(Blocks.BARREL, Direction.UP), loot("port_industrial"));
+        c.set(x + 6, y1 - 1, z0 + 2, hangingLantern(Blocks.LANTERN));
+        c.set(x + 6, y1 - 1, z1 - 2, hangingLantern(Blocks.LANTERN));
     }
 
     // ================================================================== patio de contenedores
@@ -781,11 +844,27 @@ final class PortBuilder {
                 float r = c.noise(x, 1, z);
                 if (r < 0.08f) continue;
                 int tiers = 1 + (int) (c.noise(x, 2, z) * 5);
+                // Algunos contenedores de abajo están reventados (por el pasillo) o con la puerta abierta
+                // (por el callejón entre columnas) y guardan un alijo dentro.
+                boolean aisle = j == 0 || j == 5;
+                boolean cache = c.noise(x, 21, z) < (aisle ? 0.2f : 0.05f);
                 for (int t = 0; t < tiers; t++) {
-                    Props.containerX(c, x, G + t * 3, z, 13, Props.Color.pick(c.noise(x, t + 5, z)), Props.Kind.CLOSED);
+                    Props.Kind kind = t == 0 && cache ? (aisle ? Props.Kind.BREACHED : Props.Kind.OPEN) : Props.Kind.CLOSED;
+                    Props.containerX(c, x, G + t * 3, z, 13, Props.Color.pick(c.noise(x, t + 5, z)), kind);
                 }
+                if (cache) containerCache(c, x, z, j == 0 ? z : j == 5 ? z + 2 : -1);
             }
         }
+    }
+
+    /** Alijo dentro de un contenedor abierto: cofre, a veces barril y un boquete hacia el pasillo. */
+    private static void containerCache(Canvas c, int x, int z, int holeZ) {
+        if (holeZ >= 0) c.air(x + 5, G, holeZ, x + 6, G + 1, holeZ);
+        c.container(x + 3, G, z + 1, facing(Blocks.CHEST, Direction.EAST), loot("port_cargo"));
+        if (c.noise(x, 22, z) < 0.45f) {
+            c.container(x + 9, G, z + 1, facing(Blocks.BARREL, Direction.UP), loot(c.noise(x, 23, z) < 0.5f ? "port_industrial" : "port_commercial"));
+        }
+        c.set(x + 6, G + 1, z + 1, AIR);
     }
 
     /**
@@ -888,23 +967,134 @@ final class PortBuilder {
         c.fill(30, G, 154, 32, G + 1, 156, s(Blocks.YELLOW_CONCRETE));
         c.fill(30, G + 2, 154, 30, G + 4, 156, s(Blocks.IRON_BARS));
         c.fill(33, G, 155, 34, G, 155, s(Blocks.IRON_BARS));
-        // Oficina de la terminal.
+        office(c);
+    }
+
+    /**
+     * Oficina de la terminal (x 4..40, z 170..196): recepción, sala de despacho con puestos, despacho del
+     * jefe con caja fuerte, office con cocina, sala de servidores y almacén. Luces en el techo,
+     * ventanales corridos y equipos en la azotea.
+     */
+    private static void office(Canvas c) {
+        if (!c.touches(3, 169, 41, 197)) return;
+        BlockState wall = s(Blocks.LIGHT_GRAY_CONCRETE);
         c.fill(4, G, 170, 40, G + 5, 196, WHITE);
+        c.fill(4, G, 170, 40, G, 196, wall);
         c.air(5, G, 171, 39, G + 4, 195);
-        c.fill(4, G + 2, 172, 4, G + 3, 194, s(Blocks.GLASS_PANE));
+        c.columns(5, 171, 39, 195, (x, z) -> c.set(x, Q, z, s((x + z) % 2 == 0 ? Blocks.SMOOTH_STONE : Blocks.POLISHED_ANDESITE)));
+        // Techo con luminarias, peto y equipos en la azotea.
         c.fill(5, G + 5, 171, 39, G + 5, 195, s(Blocks.GRAY_CONCRETE));
-        c.door(40, G, 182, Blocks.SPRUCE_DOOR, Direction.WEST, DoorHingeSide.LEFT);
-        for (int z = 173; z <= 193; z += 5) {
-            c.set(10, G, z, s(Blocks.SPRUCE_PLANKS));
-            c.set(11, G, z, s(Blocks.SPRUCE_PLANKS));
-            c.set(10, G + 1, z, s(Blocks.REDSTONE_LAMP));
-            c.set(12, G, z, stairs(Blocks.SPRUCE_STAIRS, Direction.WEST));
+        for (int x = 8; x <= 38; x += 6) for (int z = 174; z <= 194; z += 6) c.set(x, G + 5, z, s(Blocks.SEA_LANTERN));
+        for (int x = 4; x <= 40; x++) {
+            c.set(x, G + 6, 170, WHITE.pick(c.noise(x, 1, 170)));
+            c.set(x, G + 6, 196, WHITE.pick(c.noise(x, 1, 196)));
         }
-        c.container(36, G, 173, facing(Blocks.CHEST, Direction.WEST), loot("port_military"));
-        c.container(36, G, 176, facing(Blocks.CHEST, Direction.WEST), loot("port_industrial"));
-        c.crate(36, G, 190, Direction.WEST, SupplyCrateBlock.Kind.MEDICAL, false);
-        c.itemFrame(20, G + 2, 195, Direction.SOUTH, new ItemStack(Items.MAP));
-        c.set(25, G + 4, 183, hangingLantern(Blocks.LANTERN));
+        for (int z = 170; z <= 196; z++) {
+            c.set(4, G + 6, z, WHITE.pick(c.noise(4, 1, z)));
+            c.set(40, G + 6, z, WHITE.pick(c.noise(40, 1, z)));
+        }
+        for (int[] ac : new int[][]{{12, 180}, {24, 188}, {32, 176}}) {
+            c.fill(ac[0], G + 6, ac[1], ac[0] + 1, G + 6, ac[1] + 1, s(Blocks.IRON_BLOCK));
+            c.set(ac[0], G + 7, ac[1], s(Blocks.IRON_BARS));
+        }
+        c.fill(36, G + 6, 192, 36, G + 11, 192, s(Blocks.IRON_BARS));
+        c.set(36, G + 12, 192, s(Blocks.LIGHTNING_ROD));
+        // Ventanales corridos en las cuatro fachadas.
+        for (int x = 5; x <= 39; x++) {
+            if ((x - 4) % 4 == 0) continue;
+            c.fill(x, G + 2, 170, x, G + 3, 170, s(Blocks.GLASS_PANE));
+            c.fill(x, G + 2, 196, x, G + 3, 196, s(Blocks.GLASS_PANE));
+        }
+        for (int z = 171; z <= 195; z++) {
+            if ((z - 170) % 4 == 0) continue;
+            c.fill(4, G + 2, z, 4, G + 3, z, s(Blocks.GLASS_PANE));
+            if (z < 180 || z > 184) c.fill(40, G + 2, z, 40, G + 3, z, s(Blocks.GLASS_PANE));
+        }
+        c.door(40, G, 182, Blocks.SPRUCE_DOOR, Direction.WEST, DoorHingeSide.LEFT);
+        c.door(22, G, 170, Blocks.SPRUCE_DOOR, Direction.NORTH, DoorHingeSide.LEFT);
+        // Tabiques (con sus vanos).
+        c.fill(5, G, 184, 28, G + 4, 184, wall);
+        c.fill(15, G, 185, 15, G + 4, 195, wall);
+        c.fill(29, G, 171, 29, G + 4, 195, wall);
+        c.fill(30, G, 189, 39, G + 4, 189, wall);
+        c.fill(30, G, 176, 39, G + 4, 176, wall);
+        for (int[] gap : new int[][]{{10, 184}, {22, 184}, {15, 190}, {29, 178}, {29, 186}, {35, 189}, {34, 176}}) {
+            c.air(gap[0], G, gap[1], gap[0], G + 1, gap[1]);
+        }
+
+        // Sala de despacho: puestos con pantalla, archivadores y el mapa del puerto.
+        for (int dx : new int[]{7, 13, 19, 25}) {
+            for (int dz : new int[]{173, 179}) {
+                c.set(dx, G, dz, slab(Blocks.SPRUCE_SLAB, true));
+                c.set(dx + 1, G, dz, slab(Blocks.SPRUCE_SLAB, true));
+                c.set(dx, G + 1, dz, s(Blocks.BLACK_STAINED_GLASS_PANE));
+                c.set(dx + 1, G + 1, dz, s(Blocks.DAYLIGHT_DETECTOR));
+                c.set(dx, G, dz + 1, stairs(Blocks.SPRUCE_STAIRS, Direction.NORTH));
+            }
+        }
+        for (int z = 172; z <= 182; z += 2) {
+            boolean filled = (z / 2) % 3 == 0;
+            if (filled) c.container(5, G, z, facing(Blocks.BARREL, Direction.EAST), loot("port_commercial"));
+            else c.set(5, G, z, facing(Blocks.BARREL, Direction.EAST));
+            c.set(5, G + 1, z, facing(Blocks.BARREL, Direction.EAST));
+        }
+        c.container(28, G, 172, facing(Blocks.CHEST, Direction.WEST), loot("port_industrial"));
+        c.itemFrame(18, G + 2, 183, Direction.SOUTH, new ItemStack(Items.MAP));
+        c.itemFrame(19, G + 2, 183, Direction.SOUTH, new ItemStack(Items.COMPASS));
+
+        // Despacho del jefe: escritorio, estanterías y la caja fuerte de la terminal.
+        c.fill(5, G, 186, 5, G + 2, 194, s(Blocks.BOOKSHELF));
+        c.fill(8, G, 191, 10, G, 191, slab(Blocks.DARK_OAK_SLAB, true));
+        c.set(9, G, 192, stairs(Blocks.DARK_OAK_STAIRS, Direction.NORTH));
+        c.set(8, G + 1, 191, s(Blocks.LANTERN));
+        c.set(14, G, 186, s(Blocks.POTTED_FERN));
+        c.fill(12, G, 194, 14, G + 1, 195, s(Blocks.IRON_BLOCK));
+        c.container(13, G, 194, facing(Blocks.CHEST, Direction.SOUTH), loot("port_military"));
+        c.set(13, G + 1, 194, s(Blocks.IRON_TRAPDOOR));
+
+        // Office: encimera, fogones, fregadero, nevera, mesa y despensa.
+        c.set(17, G, 195, facing(Blocks.SMOKER, Direction.SOUTH));
+        c.set(18, G, 195, facing(Blocks.FURNACE, Direction.SOUTH));
+        c.set(19, G, 195, s(Blocks.CAULDRON));
+        c.fill(20, G, 195, 24, G, 195, slab(Blocks.SMOOTH_QUARTZ_SLAB, true));
+        c.fill(26, G, 195, 27, G + 1, 195, s(Blocks.IRON_BLOCK));
+        c.container(25, G, 195, facing(Blocks.BARREL, Direction.SOUTH), loot("safe_room_rations"));
+        c.container(28, G, 194, facing(Blocks.CHEST, Direction.WEST), loot("port_cargo"));
+        c.fill(21, G, 189, 23, G, 190, slab(Blocks.SMOOTH_STONE_SLAB, true));
+        for (int x = 21; x <= 23; x++) {
+            c.set(x, G, 188, stairs(Blocks.SPRUCE_STAIRS, Direction.SOUTH));
+            c.set(x, G, 191, stairs(Blocks.SPRUCE_STAIRS, Direction.NORTH));
+        }
+
+        // Sala de servidores y radio.
+        for (int x = 31; x <= 38; x += 2) {
+            c.set(x, G, 172, s(Blocks.NOTE_BLOCK));
+            c.set(x, G + 1, 172, s(Blocks.OBSERVER));
+            c.set(x, G + 2, 172, s(Blocks.REDSTONE_LAMP));
+        }
+        c.container(38, G, 175, facing(Blocks.BARREL, Direction.UP), loot("port_electronics"));
+
+        // Recepción: mostrador, sala de espera y plantas.
+        for (int z = 179; z <= 186; z++) {
+            if (z == 182) continue;
+            c.set(33, G, z, slab(Blocks.SMOOTH_QUARTZ_SLAB, true));
+        }
+        c.columns(34, 177, 39, 188, (x, z) -> c.set(x, G, z, s(Blocks.LIGHT_GRAY_CARPET)));
+        for (int z = 178; z <= 187; z += 3) c.set(38, G, z, stairs(Blocks.SPRUCE_STAIRS, Direction.EAST));
+        c.set(39, G, 177, s(Blocks.POTTED_FERN));
+        c.set(39, G, 188, s(Blocks.POTTED_FERN));
+        c.container(31, G, 180, facing(Blocks.CHEST, Direction.EAST), loot("port_commercial"));
+        c.crate(31, G, 186, Direction.EAST, SupplyCrateBlock.Kind.MEDICAL, false);
+
+        // Almacén: estanterías de barriles y cajas de suministros.
+        for (int x = 31; x <= 38; x++) {
+            boolean loot = x % 3 == 0;
+            if (loot) c.container(x, G, 195, facing(Blocks.BARREL, Direction.SOUTH), loot(x % 2 == 0 ? "port_industrial" : "port_cargo"));
+            else c.set(x, G, 195, facing(Blocks.BARREL, Direction.SOUTH));
+            c.set(x, G + 1, 195, facing(Blocks.BARREL, Direction.SOUTH));
+        }
+        c.crate(38, G, 191, Direction.WEST, SupplyCrateBlock.Kind.ARMORY, false);
+        c.crate(36, G, 191, Direction.WEST, SupplyCrateBlock.Kind.THROWABLES, false);
     }
 
     private static void apronProps(Canvas c) {

@@ -1,0 +1,29 @@
+{
+  "parent": "aidirector:survival/first_kill",
+  "display": {
+    "icon": {
+      "item": "minecraft:shield"
+    },
+    "title": {
+      "translate": "advancement.aidirector.survival.shove_100.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.survival.shove_100.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "aidirector:achievement",
+      "conditions": {
+        "id": "shove_100"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 150
+  }
+}

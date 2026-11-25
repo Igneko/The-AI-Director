@@ -905,5 +905,200 @@
         "name": "aidirector:player_died"
       }
     ]
+  },
+  "radio.squelch_in": {
+    "subtitle": "subtitles.aidirector.radio.squelch",
+    "sounds": [
+      {
+        "name": "aidirector:radio/squelch_in"
+      }
+    ]
+  },
+  "radio.broadcast.ru_alpha": {
+    "subtitle": "subtitles.aidirector.radio.broadcast",
+    "sounds": [
+      {
+        "name": "aidirector:radio/ru_alpha"
+      }
+    ]
+  },
+  "radio.broadcast.ru_beta": {
+    "subtitle": "subtitles.aidirector.radio.broadcast",
+    "sounds": [
+      {
+        "name": "aidirector:radio/ru_beta"
+      }
+    ]
+  },
+  "radio.broadcast.ru_charlie": {
+    "subtitle": "subtitles.aidirector.radio.broadcast",
+    "sounds": [
+      {
+        "name": "aidirector:radio/ru_charlie"
+      }
+    ]
+  },
+  "radio.broadcast.ru_delta": {
+    "subtitle": "subtitles.aidirector.radio.broadcast",
+    "sounds": [
+      {
+        "name": "aidirector:radio/ru_delta"
+      }
+    ]
+  },
+  "radio.broadcast.en_alpha": {
+    "subtitle": "subtitles.aidirector.radio.broadcast",
+    "sounds": [
+      {
+        "name": "aidirector:radio/en_alpha"
+      }
+    ]
+  },
+  "radio.broadcast.en_beta": {
+    "subtitle": "subtitles.aidirector.radio.broadcast",
+    "sounds": [
+      {
+        "name": "aidirector:radio/en_beta"
+      }
+    ]
+  },
+  "radio.broadcast.en_charlie": {
+    "subtitle": "subtitles.aidirector.radio.broadcast",
+    "sounds": [
+      {
+        "name": "aidirector:radio/en_charlie"
+      }
+    ]
+  },
+  "radio.broadcast.en_delta": {
+    "subtitle": "subtitles.aidirector.radio.broadcast",
+    "sounds": [
+      {
+        "name": "aidirector:radio/en_delta"
+      }
+    ]
+  },
+  "radio.broadcast.de_alpha": {
+    "subtitle": "subtitles.aidirector.radio.broadcast",
+    "sounds": [
+      {
+        "name": "aidirector:radio/de_alpha"
+      }
+    ]
+  },
+  "radio.broadcast.de_beta": {
+    "subtitle": "subtitles.aidirector.radio.broadcast",
+    "sounds": [
+      {
+        "name": "aidirector:radio/de_beta"
+      }
+    ]
+  },
+  "radio.broadcast.de_charlie": {
+    "subtitle": "subtitles.aidirector.radio.broadcast",
+    "sounds": [
+      {
+        "name": "aidirector:radio/de_charlie"
+      }
+    ]
+  },
+  "radio.broadcast.de_delta": {
+    "subtitle": "subtitles.aidirector.radio.broadcast",
+    "sounds": [
+      {
+        "name": "aidirector:radio/de_delta"
+      }
+    ]
+  },
+  "radio.broadcast.es_alpha": {
+    "subtitle": "subtitles.aidirector.radio.broadcast",
+    "sounds": [
+      {
+        "name": "aidirector:radio/es_alpha"
+      }
+    ]
+  },
+  "radio.broadcast.es_beta": {
+    "subtitle": "subtitles.aidirector.radio.broadcast",
+    "sounds": [
+      {
+        "name": "aidirector:radio/es_beta"
+      }
+    ]
+  },
+  "radio.broadcast.es_charlie": {
+    "subtitle": "subtitles.aidirector.radio.broadcast",
+    "sounds": [
+      {
+        "name": "aidirector:radio/es_charlie"
+      }
+    ]
+  },
+  "radio.broadcast.es_delta": {
+    "subtitle": "subtitles.aidirector.radio.broadcast",
+    "sounds": [
+      {
+        "name": "aidirector:radio/es_delta"
+      }
+    ]
+  },
+  "laststand.gate_slam": {
+    "subtitle": "subtitles.aidirector.laststand.gate_slam",
+    "sounds": [
+      {
+        "name": "aidirector:laststand/gate_slam"
+      }
+    ]
+  },
+  "laststand.boom": {
+    "subtitle": "subtitles.aidirector.laststand.boom",
+    "sounds": [
+      {
+        "name": "aidirector:laststand/boom"
+      }
+    ]
+  },
+  "laststand.impact": {
+    "subtitle": "subtitles.aidirector.laststand.impact",
+    "sounds": [
+      {
+        "name": "aidirector:laststand/impact"
+      }
+    ]
+  },
+  "laststand.whoosh": {
+    "subtitle": "subtitles.aidirector.laststand.whoosh",
+    "sounds": [
+      {
+        "name": "aidirector:laststand/whoosh"
+      }
+    ]
+  },
+  "laststand.drone": {
+    "subtitle": "subtitles.aidirector.laststand.drone",
+    "sounds": [
+      {
+        "name": "aidirector:laststand/drone"
+      }
+    ]
+  },
+  "laststand.door_bang": {
+    "subtitle": "subtitles.aidirector.laststand.door_bang",
+    "sounds": [
+      {
+        "name": "entity.zombie.attack_wooden_door",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "laststand.music": {
+    "sounds": [
+      {
+        "name": "aidirector:laststand/music",
+        "stream": true
+      }
+    ]
   }
 }

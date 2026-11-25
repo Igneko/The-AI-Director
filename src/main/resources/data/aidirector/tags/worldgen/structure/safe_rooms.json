@@ -3,6 +3,8 @@
   "values": [
     "aidirector:safe_room_bunker",
     "aidirector:safe_room_hangar",
-    "aidirector:safe_room_camp"
+    "aidirector:safe_room_camp",
+    "aidirector:safe_room_soviet",
+    "aidirector:safe_room_silo"
   ]
 }

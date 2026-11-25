@@ -42,9 +42,9 @@ public final class CrescendoManager {
     public static final int EVENT_RADIUS = 96;
     private static final int REWARD_RADIUS = 24;
 
-    private record Event(BlockPos alarm, long start, long end, long nextWave) {
+    private record Event(BlockPos alarm, long start, long end, long nextWave, boolean lastStand) {
         Event withNextWave(long tick) {
-            return new Event(alarm, start, end, tick);
+            return new Event(alarm, start, end, tick, lastStand);
         }
     }
 
@@ -69,17 +69,23 @@ public final class CrescendoManager {
     }
 
     public static void start(ServerLevel level, BlockPos alarm, int seconds) {
+        start(level, alarm, seconds, false);
+    }
+
+    /** @param lastStand horda final de la cámara de Olympia: oleadas por la puerta y sin título (ya hubo cinemática) */
+    public static void start(ServerLevel level, BlockPos alarm, int seconds, boolean lastStand) {
         if (isActive(level)) return;
         long now = level.getGameTime();
-        EVENTS.put(level, new Event(alarm.immutable(), now, now + seconds * 20L, now + 40));
+        EVENTS.put(level, new Event(alarm.immutable(), now, now + seconds * 20L, now + (lastStand ? 60 : 40), lastStand));
         setAlarmActive(level, alarm, true);
         for (ServerPlayer p : nearby(level, alarm)) {
+            IntensityTracker.add(p, 0.2f);
+            if (lastStand) continue;
             p.connection.send(new ClientboundSetTitlesAnimationPacket(5, 40, 15));
             p.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("title.aidirector.crescendo.sub")
                     .withStyle(ChatFormatting.GOLD)));
             p.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("title.aidirector.crescendo")
                     .withStyle(ChatFormatting.RED, ChatFormatting.BOLD)));
-            IntensityTracker.add(p, 0.2f);
         }
     }
 
@@ -92,7 +98,9 @@ public final class CrescendoManager {
         Event e = EVENTS.remove(level);
         if (e == null) return;
         setAlarmActive(level, e.alarm(), false);
+        if (e.lastStand()) com.igneko.aidirector.core.laststand.LastStandManager.onCrescendoEnded(level, e.alarm(), survived);
         int unlocked = survived ? unlockCrates(level, e.alarm()) : 0;
+        if (survived) com.igneko.aidirector.core.achievement.Achievements.onCrescendoSurvived(nearby(level, e.alarm()));
         for (ServerPlayer p : nearby(level, e.alarm())) {
             p.sendSystemMessage(Component.translatable(survived ? "message.aidirector.crescendo.survived"
                     : "message.aidirector.crescendo.ended").withStyle(ChatFormatting.GOLD));
@@ -114,14 +122,18 @@ public final class CrescendoManager {
             return;
         }
         if (now >= e.end()) {
-            stop(level, true);
+            // La horda final solo se supera si queda alguien en pie.
+            stop(level, !e.lastStand() || com.igneko.aidirector.core.laststand.LastStandManager.anyoneStanding(level, e.alarm()));
             return;
         }
         if ((now - e.start()) % 60 == 0) {
             level.playSound(null, e.alarm(), ModSounds.ALARM_SIREN.get(), SoundSource.BLOCKS, 5f, 1f);
             level.sendParticles(ParticleTypes.FLAME, e.alarm().getX() + 0.5, e.alarm().getY() + 1.1, e.alarm().getZ() + 0.5, 3, 0.15, 0.05, 0.15, 0.01);
         }
-        if (now >= e.nextWave()) {
+        if (now >= e.nextWave() && e.lastStand()) {
+            EVENTS.put(level, e.withNextWave(now + 200));
+            com.igneko.aidirector.core.laststand.LastStandManager.spawnWave(level, e.alarm(), now - e.start());
+        } else if (now >= e.nextWave()) {
             AIDirectorConfig.SafeRoomSettings cfg = AIDirectorConfig.safeRoom();
             EVENTS.put(level, e.withNextWave(now + cfg.crescendoWaveSeconds() * 20L));
             List<ServerPlayer> targets = nearby(level, e.alarm()).stream().filter(SpecialInfectedEntity::isSurvivor).toList();

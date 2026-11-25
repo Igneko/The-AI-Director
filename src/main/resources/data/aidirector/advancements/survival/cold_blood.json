@@ -1,0 +1,29 @@
+{
+  "parent": "aidirector:survival/helping_hand",
+  "display": {
+    "icon": {
+      "item": "minecraft:ice"
+    },
+    "title": {
+      "translate": "advancement.aidirector.survival.cold_blood.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.survival.cold_blood.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "aidirector:achievement",
+      "conditions": {
+        "id": "cold_blood"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 300
+  }
+}

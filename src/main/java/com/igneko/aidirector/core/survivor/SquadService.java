@@ -59,7 +59,7 @@ public final class SquadService {
                 entries.add(entry(mate, pos));
                 if (entries.size() >= 15) break;
             }
-            ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> viewer), new SquadSyncPacket(entries));
+            if (ModNetwork.reachable(viewer)) ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> viewer), new SquadSyncPacket(entries));
         }
     }
 
@@ -76,7 +76,7 @@ public final class SquadService {
         SurvivorHealthData d = SurvivorCapability.get(mate).orElse(null);
         SurvivorRules rules = AIDirectorConfig.rules();
         SquadSyncPacket.Status status;
-        if (mate.isDeadOrDying() || (d != null && d.isDead())) status = SquadSyncPacket.Status.DEAD;
+        if (mate.isDeadOrDying() || (d != null && (d.isDead() || d.isLimbo()))) status = SquadSyncPacket.Status.DEAD;
         else if (d != null && d.isIncapacitated()) status = SquadSyncPacket.Status.DOWNED;
         else if (d != null && d.isPinned()) status = SquadSyncPacket.Status.PINNED;
         else status = SquadSyncPacket.Status.ALIVE;

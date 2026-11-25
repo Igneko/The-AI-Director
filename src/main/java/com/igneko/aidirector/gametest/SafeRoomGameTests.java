@@ -64,6 +64,8 @@ public final class SafeRoomGameTests {
         helper.runAfterDelay(40, () -> {
             List<SafeRoomRadioBlockEntity> zones = SafeZoneManager.zones(level);
             if (zones.size() < SafeRoomVariant.values().length * 2) helper.fail("Solo se registraron " + zones.size() + " zonas seguras");
+            // Las radios colocadas a mano (variante "custom", p. ej. restos de otras pruebas en el mundo persistente) no cuentan.
+            zones.removeIf(radio -> "custom".equals(radio.variant()));
             for (SafeRoomRadioBlockEntity radio : zones) {
                 if (!SafeZoneManager.prime(radio)) helper.fail("La zona " + radio.variant() + " no está cargada");
                 if (radio.doors().size() != 2) helper.fail("La zona " + radio.variant() + " tiene " + radio.doors().size() + " puertas de refugio (esperadas 2)");
@@ -102,7 +104,7 @@ public final class SafeRoomGameTests {
         boolean landmarks = "landmarks".equals(System.getenv("AIDIR_SPACING_SET"));
         int salt = landmarks ? 51893517 : 74126831;
         List<String> names = landmarks ? List.of("landmark_port", "landmark_dome", "landmark_fob")
-                : List.of("safe_room_bunker", "safe_room_hangar", "safe_room_camp");
+                : List.of("safe_room_bunker", "safe_room_hangar", "safe_room_camp", "safe_room_soviet", "safe_room_silo");
         List<net.minecraft.world.level.levelgen.structure.Structure> rooms = names.stream()
                 .map(n -> structures.get(new net.minecraft.resources.ResourceLocation(TheAIDirector.MOD_ID, n))).toList();
         StringBuilder out = new StringBuilder();

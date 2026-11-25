@@ -99,6 +99,27 @@ public final class SupplyDirector {
         return out;
     }
 
+    /** Arma pesada de las cajas selladas de Olympia (si el paquete de armas no la trae, se usa el botín de armería). */
+    public static final ResourceLocation HEAVY_GUN = new ResourceLocation("tacz", "minigun");
+    /** Cajas de munición (nivel diamante, llenas) por cada apertura de una caja pesada. */
+    private static final int HEAVY_AMMO_BOXES = 3;
+
+    /**
+     * Caja pesada: una minigun cargada y munición para mantenerla escupiendo plomo (≈1.300 balas en cajas
+     * de munición de TaCZ, que no ocupan medio inventario), más un arrojadizo.
+     */
+    public static List<ItemStack> rollHeavy(ServerLevel level, ServerPlayer opener, boolean reward) {
+        if (!TaczGuns.gunExists(HEAVY_GUN)) return roll(SupplyCrateBlock.Kind.ARMORY, level, opener, true);
+        List<ItemStack> out = new ArrayList<>();
+        ItemStack gun = TaczGuns.buildGun(HEAVY_GUN);
+        out.add(gun);
+        TaczGuns.ammoId(gun).ifPresent(ammo -> {
+            for (int i = 0; i < HEAVY_AMMO_BOXES; i++) out.addAll(TaczGuns.fullAmmoBox(ammo));
+        });
+        out.add(throwable(level.random));
+        return out;
+    }
+
     private static ItemStack randomGun(List<String> pool, RandomSource r) {
         List<ResourceLocation> valid = new ArrayList<>();
         for (String id : pool) {

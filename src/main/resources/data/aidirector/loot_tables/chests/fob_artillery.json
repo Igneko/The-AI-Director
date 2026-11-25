@@ -4,83 +4,75 @@
     {
       "rolls": {
         "type": "minecraft:uniform",
-        "min": 0,
+        "min": 1,
         "max": 1
       },
       "entries": [
         {
-          "type": "minecraft:item",
-          "name": "tacz:modern_kinetic_gun",
-          "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:set_nbt",
-              "tag": "{GunId:\"tacz:rpg7\",GunFireMode:\"SEMI\",GunCurrentAmmoCount:0,HasBulletInBarrel:0b}"
-            }
-          ]
+          "type": "aidirector:gun_kit",
+          "weight": 3,
+          "gun": "tacz:rpg7",
+          "min_mags": 2,
+          "max_mags": 4,
+          "attachment_chance": 0
         },
         {
-          "type": "minecraft:item",
-          "name": "tacz:modern_kinetic_gun",
-          "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:set_nbt",
-              "tag": "{GunId:\"tacz:m320\",GunFireMode:\"SEMI\",GunCurrentAmmoCount:0,HasBulletInBarrel:0b}"
-            }
-          ]
+          "type": "aidirector:gun_kit",
+          "weight": 3,
+          "gun": "tacz:m320",
+          "min_mags": 3,
+          "max_mags": 5,
+          "attachment_chance": 0
         },
         {
-          "type": "minecraft:item",
-          "name": "tacz:modern_kinetic_gun",
+          "type": "aidirector:gun_kit",
           "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:set_nbt",
-              "tag": "{GunId:\"tacz:m249\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:0,HasBulletInBarrel:0b}"
-            }
-          ]
+          "gun": "tacz:m249",
+          "min_mags": 2,
+          "max_mags": 3,
+          "attachment_chance": 0.3
         },
         {
-          "type": "minecraft:item",
-          "name": "tacz:modern_kinetic_gun",
+          "type": "aidirector:gun_kit",
+          "weight": 2,
+          "gun": "tacz:m107",
+          "min_mags": 3,
+          "max_mags": 4,
+          "attachment_chance": 0.6
+        },
+        {
+          "type": "aidirector:gun_kit",
           "weight": 1,
-          "functions": [
-            {
-              "function": "minecraft:set_nbt",
-              "tag": "{GunId:\"tacz:m107\",GunFireMode:\"SEMI\",GunCurrentAmmoCount:0,HasBulletInBarrel:0b}"
-            }
-          ]
-        },
-        {
-          "type": "minecraft:empty",
-          "weight": 5
+          "gun_type": "rpg",
+          "min_mags": 2,
+          "max_mags": 4,
+          "attachment_chance": 0
         }
       ]
     },
     {
       "rolls": {
         "type": "minecraft:uniform",
-        "min": 1,
-        "max": 2
+        "min": 2,
+        "max": 3
       },
       "entries": [
         {
           "type": "minecraft:item",
           "name": "tacz:ammo",
-          "weight": 2,
+          "weight": 3,
           "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{AmmoId:\"tacz:rpg_rocket\"}"
+            },
             {
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 1,
-                "max": 2
+                "min": 2,
+                "max": 4
               }
-            },
-            {
-              "function": "minecraft:set_nbt",
-              "tag": "{AmmoId:\"tacz:rpg_rocket\"}"
             }
           ]
         },
@@ -90,16 +82,16 @@
           "weight": 3,
           "functions": [
             {
+              "function": "minecraft:set_nbt",
+              "tag": "{AmmoId:\"tacz:40mm\"}"
+            },
+            {
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 2,
-                "max": 4
+                "min": 4,
+                "max": 8
               }
-            },
-            {
-              "function": "minecraft:set_nbt",
-              "tag": "{AmmoId:\"tacz:40mm\"}"
             }
           ]
         },
@@ -109,35 +101,35 @@
           "weight": 2,
           "functions": [
             {
+              "function": "minecraft:set_nbt",
+              "tag": "{AmmoId:\"tacz:556x45\"}"
+            },
+            {
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 15,
-                "max": 30
+                "min": 30,
+                "max": 60
               }
-            },
-            {
-              "function": "minecraft:set_nbt",
-              "tag": "{AmmoId:\"tacz:556x45\"}"
             }
           ]
         },
         {
           "type": "minecraft:item",
           "name": "tacz:ammo",
-          "weight": 1,
+          "weight": 2,
           "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{AmmoId:\"tacz:50bmg\"}"
+            },
             {
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 3,
-                "max": 8
+                "min": 8,
+                "max": 16
               }
-            },
-            {
-              "function": "minecraft:set_nbt",
-              "tag": "{AmmoId:\"tacz:50bmg\"}"
             }
           ]
         }
@@ -146,8 +138,8 @@
     {
       "rolls": {
         "type": "minecraft:uniform",
-        "min": 1,
-        "max": 3
+        "min": 2,
+        "max": 4
       },
       "entries": [
         {
@@ -159,8 +151,8 @@
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 1,
-                "max": 3
+                "min": 2,
+                "max": 6
               }
             }
           ]
@@ -175,7 +167,7 @@
               "count": {
                 "type": "minecraft:uniform",
                 "min": 1,
-                "max": 2
+                "max": 3
               }
             }
           ]
@@ -183,7 +175,7 @@
         {
           "type": "minecraft:item",
           "name": "aidirector:pipe_bomb",
-          "weight": 2
+          "weight": 3
         },
         {
           "type": "minecraft:tag",
@@ -195,8 +187,8 @@
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 2,
-                "max": 4
+                "min": 3,
+                "max": 6
               }
             }
           ]
@@ -211,6 +203,21 @@
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
+                "min": 2,
+                "max": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
                 "min": 1,
                 "max": 2
               }
@@ -219,8 +226,55 @@
         },
         {
           "type": "minecraft:item",
-          "name": "tacz:attachment",
+          "name": "minecraft:iron_chestplate",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:iron_helmet",
           "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:enchant_with_levels",
+              "levels": 20
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 1
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "tacz:attachment",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{AttachmentId:\"tacz:scope_standard_8x\"}"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tacz:attachment",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{AttachmentId:\"tacz:scope_mk5hd\"}"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tacz:attachment",
+          "weight": 2,
           "functions": [
             {
               "function": "minecraft:set_nbt",
@@ -231,18 +285,46 @@
         {
           "type": "minecraft:item",
           "name": "tacz:attachment",
-          "weight": 1,
+          "weight": 2,
           "functions": [
             {
               "function": "minecraft:set_nbt",
-              "tag": "{AttachmentId:\"tacz:scope_mk5hd\"}"
+              "tag": "{AttachmentId:\"tacz:scope_1873_6x\"}"
             }
           ]
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:diamond",
-          "weight": 1
+          "name": "tacz:attachment",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{AttachmentId:\"tacz:sniper_extended_mag_1\"}"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tacz:attachment",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{AttachmentId:\"tacz:muzzle_brake_trex\"}"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tacz:attachment",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{AttachmentId:\"tacz:muzzle_silencer_ursus\"}"
+            }
+          ]
         }
       ]
     }

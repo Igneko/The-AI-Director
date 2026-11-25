@@ -1,0 +1,29 @@
+{
+  "parent": "aidirector:survival/barbecue",
+  "display": {
+    "icon": {
+      "item": "minecraft:blaze_powder"
+    },
+    "title": {
+      "translate": "advancement.aidirector.survival.pyromaniac.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.survival.pyromaniac.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "aidirector:achievement",
+      "conditions": {
+        "id": "pyromaniac"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 300
+  }
+}

@@ -50,6 +50,8 @@ public class SafeRoomRadioBlockEntity extends BlockEntity {
     private String variant = "custom";
     private final List<BlockPos> doors = new ArrayList<>();
     private final Map<UUID, Long> lastCheckpoint = new HashMap<>();
+    /** Transmisión de campo que ya emitió esta radio (cada refugio suena una sola vez). */
+    @Nullable private String broadcast;
 
     // Foto para la autorreparación
     @Nullable private int[] snapshot;
@@ -120,6 +122,16 @@ public class SafeRoomRadioBlockEntity extends BlockEntity {
 
     public void markCheckpoint(UUID player, long now) {
         lastCheckpoint.put(player, now);
+        setChanged();
+    }
+
+    @Nullable
+    public String broadcast() {
+        return broadcast;
+    }
+
+    void markBroadcast(String clip) {
+        broadcast = clip;
         setChanged();
     }
 
@@ -254,6 +266,7 @@ public class SafeRoomRadioBlockEntity extends BlockEntity {
         CompoundTag checkpoints = new CompoundTag();
         lastCheckpoint.forEach((id, t) -> checkpoints.putLong(id.toString(), t));
         tag.put("Checkpoints", checkpoints);
+        if (broadcast != null) tag.putString("Broadcast", broadcast);
         if (snapshot != null) {
             tag.putIntArray("Snapshot", snapshot);
             ListTag pal = new ListTag();
@@ -281,6 +294,7 @@ public class SafeRoomRadioBlockEntity extends BlockEntity {
             } catch (IllegalArgumentException ignored) {
             }
         }
+        broadcast = tag.contains("Broadcast") ? tag.getString("Broadcast") : null;
         palette.clear();
         if (tag.contains("Snapshot")) {
             HolderGetter<Block> blocks = level != null ? level.holderLookup(Registries.BLOCK)

@@ -1,0 +1,29 @@
+{
+  "parent": "aidirector:survival/close_call",
+  "display": {
+    "icon": {
+      "item": "minecraft:golden_apple"
+    },
+    "title": {
+      "translate": "advancement.aidirector.survival.no_one_left.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.survival.no_one_left.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "aidirector:achievement",
+      "conditions": {
+        "id": "no_one_left"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 500
+  }
+}

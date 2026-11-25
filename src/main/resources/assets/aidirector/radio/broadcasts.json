@@ -1,0 +1,299 @@
+{
+  "ru_alpha": {
+    "label": "ПОЛЕВОЕ РАДИО · АЛЬФА",
+    "color": "#FF5A3C",
+    "duration": 6.1,
+    "cues": [
+      [
+        0.61,
+        2.7,
+        "Внимание всем подразделениям!"
+      ],
+      [
+        2.7,
+        5.16,
+        "Сектор Альфа взят! Занять оборону!"
+      ]
+    ]
+  },
+  "ru_beta": {
+    "label": "ПОЛЕВОЕ РАДИО · БЕТА",
+    "color": "#FF5A3C",
+    "duration": 6.9,
+    "cues": [
+      [
+        0.1,
+        4.1,
+        "Альфа! Мы взяли Альфу, но нас теснят!"
+      ],
+      [
+        4.1,
+        5.98,
+        "Нужна помощь, быстрее!"
+      ]
+    ]
+  },
+  "ru_charlie": {
+    "label": "ПОЛЕВОЕ РАДИО · ЧАРЛИ",
+    "color": "#FF5A3C",
+    "duration": 5.6,
+    "cues": [
+      [
+        0.63,
+        3.25,
+        "Альфа наша! Никакой пощады!"
+      ],
+      [
+        3.25,
+        4.71,
+        "Вперёд! Вперёд!"
+      ]
+    ]
+  },
+  "ru_delta": {
+    "label": "ПОЛЕВОЕ РАДИО · ДЕЛЬТА",
+    "color": "#FF5A3C",
+    "duration": 4.7,
+    "cues": [
+      [
+        0.63,
+        1.67,
+        "Альфа пала!"
+      ],
+      [
+        1.67,
+        3.82,
+        "Мы сделали это, братья!"
+      ]
+    ]
+  },
+  "en_alpha": {
+    "label": "FIELD RADIO · ALPHA",
+    "color": "#4FC3F7",
+    "duration": 5.9,
+    "cues": [
+      [
+        0.71,
+        3.11,
+        "Alpha is ours! No mercy!"
+      ],
+      [
+        3.39,
+        5.15,
+        "Push forward! Push forward!"
+      ]
+    ]
+  },
+  "en_beta": {
+    "label": "FIELD RADIO · BETA",
+    "color": "#4FC3F7",
+    "duration": 6.3,
+    "cues": [
+      [
+        0.75,
+        1.98,
+        "Command to all units!"
+      ],
+      [
+        2.28,
+        4.25,
+        "Zone Beta is under our control!"
+      ],
+      [
+        4.51,
+        5.46,
+        "Hold your ground!"
+      ]
+    ]
+  },
+  "en_charlie": {
+    "label": "FIELD RADIO · CHARLIE",
+    "color": "#4FC3F7",
+    "duration": 5.7,
+    "cues": [
+      [
+        0.71,
+        3.43,
+        "Charlie is down! We crushed them!"
+      ],
+      [
+        3.7,
+        4.92,
+        "That's how it's done!"
+      ]
+    ]
+  },
+  "en_delta": {
+    "label": "FIELD RADIO · DELTA",
+    "color": "#4FC3F7",
+    "duration": 5.3,
+    "cues": [
+      [
+        0.77,
+        2.06,
+        "Zone Delta secured."
+      ],
+      [
+        2.31,
+        4.5,
+        "Check your ammo. Get the wounded out."
+      ]
+    ]
+  },
+  "de_alpha": {
+    "label": "FELDFUNK · ALPHA",
+    "color": "#FFD23F",
+    "duration": 7.9,
+    "cues": [
+      [
+        0.1,
+        2.41,
+        "Achtung! Alle Einheiten!"
+      ],
+      [
+        2.89,
+        5.73,
+        "Wir haben Alpha eingenommen! Stellung halten!"
+      ],
+      [
+        5.95,
+        7.14,
+        "Alpha gehört uns!"
+      ]
+    ]
+  },
+  "de_beta": {
+    "label": "FELDFUNK · BETA",
+    "color": "#FFD23F",
+    "duration": 8.4,
+    "cues": [
+      [
+        0.46,
+        3.17,
+        "Achtung! Zone Beta gehört uns!"
+      ],
+      [
+        3.86,
+        5.5,
+        "Der Feind ist zurückgeschlagen!"
+      ],
+      [
+        5.76,
+        7.64,
+        "Sichert das Gelände! Sofort!"
+      ]
+    ]
+  },
+  "de_charlie": {
+    "label": "FELDFUNK · CHARLIE",
+    "color": "#FFD23F",
+    "duration": 7.1,
+    "cues": [
+      [
+        0.1,
+        2.36,
+        "Zone Charlie ist gefallen!"
+      ],
+      [
+        2.66,
+        4.09,
+        "Sie hatten keine Chance!"
+      ],
+      [
+        4.41,
+        6.31,
+        "Alle Einheiten, haltet die Linie!"
+      ]
+    ]
+  },
+  "de_delta": {
+    "label": "FELDFUNK · DELTA",
+    "color": "#FFD23F",
+    "duration": 9.5,
+    "cues": [
+      [
+        2.0,
+        4.55,
+        "Zone Delta ist unser."
+      ],
+      [
+        5.4,
+        8.73,
+        "Wir haben es geschafft, aber wir sind noch nicht fertig."
+      ]
+    ]
+  },
+  "es_alpha": {
+    "label": "RADIO DE CAMPO · ALFA",
+    "color": "#7CFF6B",
+    "duration": 8.4,
+    "cues": [
+      [
+        0.75,
+        3.99,
+        "Aquí comandante. Alfa está tomada."
+      ],
+      [
+        4.38,
+        8.19,
+        "Todas las unidades: posiciones defensivas, ¡ahora!"
+      ]
+    ]
+  },
+  "es_beta": {
+    "label": "RADIO DE CAMPO · BETA",
+    "color": "#7CFF6B",
+    "duration": 8.0,
+    "cues": [
+      [
+        0.65,
+        2.33,
+        "Mando, aquí comandante."
+      ],
+      [
+        2.62,
+        5.01,
+        "Beta asegurada, sin bajas propias."
+      ],
+      [
+        5.51,
+        7.24,
+        "Solicito avanzar. Cambio."
+      ]
+    ]
+  },
+  "es_charlie": {
+    "label": "RADIO DE CAMPO · CHARLIE",
+    "color": "#7CFF6B",
+    "duration": 6.8,
+    "cues": [
+      [
+        0.59,
+        3.48,
+        "Miren a su alrededor: Charlie es nuestra,"
+      ],
+      [
+        3.48,
+        6.52,
+        "y la van a defender con todo lo que tienen."
+      ]
+    ]
+  },
+  "es_delta": {
+    "label": "RADIO DE CAMPO · DELTA",
+    "color": "#7CFF6B",
+    "duration": 8.3,
+    "cues": [
+      [
+        0.58,
+        4.15,
+        "Delta, asegurada."
+      ],
+      [
+        4.43,
+        7.48,
+        "Nadie baja el arma. Nadie."
+      ]
+    ]
+  }
+}

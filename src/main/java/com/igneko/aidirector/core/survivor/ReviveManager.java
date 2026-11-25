@@ -78,6 +78,7 @@ public final class ReviveManager {
                 SurvivorService.applyEffects(target, targetData);
                 reviver.displayClientMessage(Component.translatable("message.aidirector.revive.done", target.getDisplayName()), true);
                 com.igneko.aidirector.core.director.SegmentStats.onRevive(reviver);
+                com.igneko.aidirector.core.achievement.Achievements.onRevive(reviver, target, reviverData.hasAdrenaline());
             }
             // El progreso se envía cada 2 ticks para que la barra sea fluida sin saturar la red.
             if (targetData.consumeDirty() || reviver.level().getGameTime() % 2 == 0) {

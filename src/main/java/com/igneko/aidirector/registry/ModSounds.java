@@ -88,11 +88,27 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> PIPEBOMB_EXPLODE = reg("pipebomb.explode");
     public static final RegistryObject<SoundEvent> BILEJAR_THROW = reg("bilejar.throw");
     public static final RegistryObject<SoundEvent> BILEJAR_SHATTER = reg("bilejar.shatter");
+    public static final RegistryObject<SoundEvent> RADIO_SQUELCH_IN = reg("radio.squelch_in");
+    public static final RegistryObject<SoundEvent> LAST_STAND_GATE = reg("laststand.gate_slam");
+    public static final RegistryObject<SoundEvent> LAST_STAND_BOOM = reg("laststand.boom");
+    public static final RegistryObject<SoundEvent> LAST_STAND_IMPACT = reg("laststand.impact");
+    public static final RegistryObject<SoundEvent> LAST_STAND_WHOOSH = reg("laststand.whoosh");
+    public static final RegistryObject<SoundEvent> LAST_STAND_DRONE = reg("laststand.drone");
+    public static final RegistryObject<SoundEvent> LAST_STAND_DOOR = reg("laststand.door_bang");
+    public static final RegistryObject<SoundEvent> LAST_STAND_MUSIC = reg("laststand.music");
+    /** Transmisiones de campo de los refugios, por identificador de clip ({@code radio.broadcast.<id>}). */
+    public static final java.util.Map<String, RegistryObject<SoundEvent>> RADIO_BROADCASTS = registerBroadcasts();
 
     private ModSounds() {}
 
     private static RegistryObject<SoundEvent> reg(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(TheAIDirector.MOD_ID, name)));
+    }
+
+    private static java.util.Map<String, RegistryObject<SoundEvent>> registerBroadcasts() {
+        java.util.Map<String, RegistryObject<SoundEvent>> map = new java.util.LinkedHashMap<>();
+        for (String clip : com.igneko.aidirector.world.saferoom.RadioBroadcasts.CLIPS) map.put(clip, reg("radio.broadcast." + clip));
+        return java.util.Collections.unmodifiableMap(map);
     }
 
     public static void register(IEventBus modBus) {

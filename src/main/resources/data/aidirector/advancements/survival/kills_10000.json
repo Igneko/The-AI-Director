@@ -1,0 +1,29 @@
+{
+  "parent": "aidirector:survival/kills_1000",
+  "display": {
+    "icon": {
+      "item": "minecraft:netherite_sword"
+    },
+    "title": {
+      "translate": "advancement.aidirector.survival.kills_10000.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.survival.kills_10000.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "aidirector:achievement",
+      "conditions": {
+        "id": "kills_10000"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 2000
+  }
+}

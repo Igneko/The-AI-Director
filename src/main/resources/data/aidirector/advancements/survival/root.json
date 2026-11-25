@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "aidirector:almanac"
+    },
+    "title": {
+      "translate": "advancement.aidirector.survival.root.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.survival.root.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false,
+    "background": "minecraft:textures/block/deepslate_tiles.png"
+  },
+  "criteria": {
+    "start": {
+      "trigger": "minecraft:tick"
+    }
+  }
+}

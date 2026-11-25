@@ -1,0 +1,29 @@
+{
+  "parent": "aidirector:survival/first_kill",
+  "display": {
+    "icon": {
+      "item": "minecraft:gunpowder"
+    },
+    "title": {
+      "translate": "advancement.aidirector.survival.trigger_happy.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.survival.trigger_happy.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "aidirector:achievement",
+      "conditions": {
+        "id": "trigger_happy"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 300
+  }
+}

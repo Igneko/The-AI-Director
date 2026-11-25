@@ -1,0 +1,8 @@
+{
+  "type": "aidirector:safe_room",
+  "variant": "soviet",
+  "biomes": "#aidirector:has_structure/safe_room_soviet",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

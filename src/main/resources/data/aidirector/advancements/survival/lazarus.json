@@ -1,0 +1,29 @@
+{
+  "parent": "aidirector:survival/helping_hand",
+  "display": {
+    "icon": {
+      "item": "minecraft:totem_of_undying"
+    },
+    "title": {
+      "translate": "advancement.aidirector.survival.lazarus.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.survival.lazarus.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "aidirector:achievement",
+      "conditions": {
+        "id": "lazarus"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 500
+  }
+}

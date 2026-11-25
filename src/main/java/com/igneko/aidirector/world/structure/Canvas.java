@@ -287,6 +287,24 @@ public final class Canvas {
         if (box.isInside(world) && level.getBlockEntity(world) instanceof CrescendoAlarmBlockEntity alarm) alarm.setDuration(seconds);
     }
 
+    /** Alarma de última resistencia: la horda llega por la puerta cuyo hueco está en (doorX, doorY, doorZ) local. */
+    public void lastStandAlarm(int x, int y, int z, Direction facing, int doorX, int doorY, int doorZ) {
+        set(x, y, z, ModBlocks.CRESCENDO_ALARM.get().defaultBlockState().setValue(CrescendoAlarmBlock.FACING, facing));
+        BlockPos world = world(x, y, z);
+        if (box.isInside(world) && level.getBlockEntity(world) instanceof CrescendoAlarmBlockEntity alarm) {
+            alarm.setLastStand(world(doorX, doorY, doorZ));
+        }
+    }
+
+    /** Caja sellada de armamento pesado (minigun y munición). */
+    public void heavyCrate(int x, int y, int z, Direction facing) {
+        crate(x, y, z, facing, SupplyCrateBlock.Kind.ARMORY, true);
+        BlockPos world = world(x, y, z);
+        if (box.isInside(world) && level.getBlockEntity(world) instanceof com.igneko.aidirector.world.saferoom.SupplyCrateBlockEntity crate) {
+            crate.setHeavy(true);
+        }
+    }
+
     public void ammoPile(int x, int y, int z) {
         set(x, y, z, ModRegistries.AMMO_PILE.get().defaultBlockState().setValue(AmmoPileBlock.INFINITE, true));
     }
@@ -301,6 +319,58 @@ public final class Canvas {
         EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
         for (int i = 0; i < gear.length && i < slots.length; i++) stand.setItemSlot(slots[i], gear[i]);
         level.addFreshEntity(stand);
+    }
+
+    /** Infectado blindado del metro (nivel 0 Highfire … 2 Olympia), cerca de (x, y, z) en un hueco libre. */
+    public void infected(int x, int y, int z, int tier) {
+        int[] p = standable(x, y, z);
+        if (p == null) return;
+        BlockPos world = world(p[0], p[1], p[2]);
+        net.minecraft.world.entity.monster.Zombie zombie = EntityType.ZOMBIE.create(level.getLevel());
+        if (zombie == null) return;
+        zombie.moveTo(world.getX() + 0.5, world.getY(), world.getZ() + 0.5, random.nextFloat() * 360f, 0f);
+        zombie.finalizeSpawn(level, level.getCurrentDifficultyAt(world), net.minecraft.world.entity.MobSpawnType.STRUCTURE,
+                new net.minecraft.world.entity.monster.Zombie.ZombieGroupData(false, false), null);
+        MetroInfested.equip(zombie, tier, random);
+        level.addFreshEntity(zombie);
+    }
+
+    /** Infectado especial que guarda un sitio (no desaparece por distancia). */
+    public void special(int x, int y, int z, EntityType<? extends net.minecraft.world.entity.Mob> type) {
+        int[] p = standable(x, y, z);
+        if (p == null) return;
+        BlockPos world = world(p[0], p[1], p[2]);
+        net.minecraft.world.entity.Mob mob = type.create(level.getLevel());
+        if (mob == null) return;
+        mob.moveTo(world.getX() + 0.5, world.getY(), world.getZ() + 0.5, random.nextFloat() * 360f, 0f);
+        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(world), net.minecraft.world.entity.MobSpawnType.STRUCTURE, null, null);
+        mob.setPersistenceRequired();
+        level.addFreshEntity(mob);
+    }
+
+    /**
+     * Hueco de dos bloques de aire sobre suelo firme cerca de (x, y, z). Solo lo coloca el trozo que
+     * contiene ese punto, y solo dentro de él (si no, dos trozos vecinos pondrían el mismo infectado).
+     */
+    @Nullable
+    private int[] standable(int x, int y, int z) {
+        if (!inside(x, y, z)) return null;
+        for (int r = 0; r <= 2; r++) {
+            for (int dx = -r; dx <= r; dx++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
+                    for (int dy : new int[]{0, 1, -1}) {
+                        int px = x + dx, py = y + dy, pz = z + dz;
+                        if (!inside(px, py, pz) || !inside(px, py + 1, pz)) continue;
+                        BlockState floor = get(px, py - 1, pz);
+                        if (get(px, py, pz).isAir() && get(px, py + 1, pz).isAir() && !floor.isAir() && floor.isSolid()) {
+                            return new int[]{px, py, pz};
+                        }
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     /** Marco en el bloque (x, y, z) colgado de la pared que tiene detrás; {@code facing} es hacia dónde mira. */
@@ -320,6 +390,36 @@ public final class Canvas {
                 new net.minecraft.world.entity.decoration.GlowItemFrame(level.getLevel(), world, dir(facing));
         frame.setItem(item, false);
         level.addFreshEntity(frame);
+    }
+
+    /**
+     * Cartel de pared colgado del bloque que tiene detrás, con el texto en luz propia (se lee en la
+     * oscuridad); {@code facing} es hacia dónde mira y {@code lines} son hasta cuatro renglones.
+     */
+    public void sign(int x, int y, int z, Direction facing, net.minecraft.world.item.DyeColor color, String... lines) {
+        set(x, y, z, Blocks.DARK_OAK_WALL_SIGN.defaultBlockState().setValue(net.minecraft.world.level.block.WallSignBlock.FACING, facing));
+        BlockPos world = world(x, y, z);
+        if (!box.isInside(world) || !(level.getBlockEntity(world) instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign)) return;
+        writeSign(sign, color, lines);
+    }
+
+    /**
+     * Escribe el texto (luminoso y encerado) de un cartel. Durante la generación del mundo el cartel aún
+     * no tiene nivel, y {@code setText}/{@code setWaxed} avisan al nivel del cambio (NPE); por eso se
+     * carga como NBT, igual que al leerlo de disco.
+     */
+    public static void writeSign(net.minecraft.world.level.block.entity.SignBlockEntity sign, net.minecraft.world.item.DyeColor color,
+                                 String... lines) {
+        net.minecraft.world.level.block.entity.SignText text = new net.minecraft.world.level.block.entity.SignText()
+                .setColor(color).setHasGlowingText(true);
+        for (int i = 0; i < lines.length && i < 4; i++) {
+            text = text.setMessage(i, net.minecraft.network.chat.Component.literal(lines[i]));
+        }
+        net.minecraft.nbt.CompoundTag tag = sign.saveWithoutMetadata();
+        net.minecraft.world.level.block.entity.SignText.DIRECT_CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, text)
+                .result().ifPresent(t -> tag.put("front_text", t));
+        tag.putBoolean("is_waxed", true);
+        sign.load(tag);
     }
 
     // ------------------------------------------------------------------ estados frecuentes

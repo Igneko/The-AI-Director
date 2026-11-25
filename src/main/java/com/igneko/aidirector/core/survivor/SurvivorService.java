@@ -32,7 +32,23 @@ public final class SurvivorService {
     private static final UUID SPEED_MODIFIER_ID = UUID.fromString("6f1d3b2a-4c5e-4d8a-9b7f-2e1a0c9d8b71");
     private static final String SPEED_MODIFIER_NAME = TheAIDirector.MOD_ID + ":limp";
 
+    /** Hasta dónde llega un compañero que pueda auxiliar a quien cae en muerte aparente. */
+    private static final double RESCUE_RANGE = 48.0;
+
     private SurvivorService() {}
+
+    /**
+     * ¿Hay un compañero vivo cerca que pueda reanimarlo con el desfibrilador? Sin él (partida en solitario,
+     * o el resto del equipo lejos o caído), la caída en Blanco y Negro mata en el acto.
+     */
+    public static boolean hasRescuer(ServerPlayer player) {
+        for (ServerPlayer other : player.serverLevel().players()) {
+            if (other == player || !isManaged(other) || !other.isAlive()) continue;
+            SurvivorHealthData d = SurvivorCapability.get(other).orElse(null);
+            if (d != null && d.isAlive() && other.distanceToSqr(player) <= RESCUE_RANGE * RESCUE_RANGE) return true;
+        }
+        return false;
+    }
 
     /** Creativo y espectador quedan fuera del sistema de supervivencia. */
     public static boolean isManaged(Player player) {
@@ -62,7 +78,7 @@ public final class SurvivorService {
         boolean managed = isManaged(player);
 
         // Pose derribada
-        Pose wanted = managed && (data.isIncapacitated() || data.pinType().lying()) ? Pose.SWIMMING : null;
+        Pose wanted = managed && (data.isIncapacitated() || data.isLimbo() || data.pinType().lying()) ? Pose.SWIMMING : null;
         if (player.getForcedPose() != wanted) player.setForcedPose(wanted);
         if (wanted != null && player.getPose() != wanted) player.setPose(wanted);
 
@@ -90,11 +106,13 @@ public final class SurvivorService {
     }
 
     public static void sync(ServerPlayer player, SurvivorHealthData data) {
+        if (!ModNetwork.reachable(player)) return;
         ModNetwork.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player),
                 SyncSurvivorPacket.of(player.getId(), data));
     }
 
     public static void syncTo(ServerPlayer receiver, Player subject, SurvivorHealthData data) {
+        if (!ModNetwork.reachable(receiver)) return;
         ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> receiver),
                 SyncSurvivorPacket.of(subject.getId(), data));
     }
@@ -108,6 +126,15 @@ public final class SurvivorService {
                 player.displayClientMessage(Component.translatable("message.aidirector.incapacitated"), true);
                 com.igneko.aidirector.core.director.IntensityTracker.onAllyIncapacitated(player);
                 SquadService.notifySquad(player, com.igneko.aidirector.registry.ModSounds.TEAMMATE_DOWNED.get());
+            }
+            case LIMBO -> {
+                // Muerte aparente: el cuerpo queda tendido y el cliente ve negro hasta que lo reviven o muera de verdad.
+                ReviveManager.cancelAllInvolving(player);
+                PinService.release(player);
+                player.stopUsingItem();
+                player.playNotifySound(com.igneko.aidirector.registry.ModSounds.PLAYER_DIED.get(), net.minecraft.sounds.SoundSource.PLAYERS, 1f, 1f);
+                SquadService.notifySquad(player, com.igneko.aidirector.registry.ModSounds.TEAMMATE_DIED.get());
+                com.igneko.aidirector.core.director.IntensityTracker.onAllyIncapacitated(player);
             }
             case KILLED -> {
                 ReviveManager.cancelAllInvolving(player);

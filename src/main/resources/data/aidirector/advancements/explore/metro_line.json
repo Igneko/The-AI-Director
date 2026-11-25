@@ -1,0 +1,29 @@
+{
+  "parent": "aidirector:explore/metro",
+  "display": {
+    "icon": {
+      "item": "minecraft:powered_rail"
+    },
+    "title": {
+      "translate": "advancement.aidirector.explore.metro_line.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.explore.metro_line.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "aidirector:achievement",
+      "conditions": {
+        "id": "metro_line"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 2000
+  }
+}

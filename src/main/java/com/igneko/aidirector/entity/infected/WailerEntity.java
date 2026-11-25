@@ -174,6 +174,7 @@ public class WailerEntity extends SpecialInfectedEntity {
 
     /** Zarpazo: incapacita al instante a un superviviente en pie; en el suelo, lo desgarra. */
     private void slash(ServerPlayer target) {
+        getPersistentData().putBoolean(com.igneko.aidirector.core.achievement.Achievements.DREW_BLOOD, true);
         SurvivorHealthData data = SurvivorCapability.get(target).orElse(null);
         level().playSound(null, target.getX(), target.getY(), target.getZ(), net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_CRIT,
                 SoundSource.HOSTILE, 1.2f, 0.6f);

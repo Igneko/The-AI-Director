@@ -254,11 +254,13 @@
     {
      "id": "shelters",
      "icon": "aidirector:safe_room_radio",
-     "title": "Três abrigos",
+     "title": "Cinco abrigos",
      "text": [
       "**Bunker**: escondido num monte em florestas e colinas. Trincheira em zigue-zague, porta blindada, escada a 45°, câmara de descontaminação e posto de guarda.",
       "**Hangar**: uma abóbada enferrujada em planícies abertas com o grande portão soldado com contêineres. Mezanino de tiro, oficina, depósito e guindaste.",
       "**Acampamento militar**: trincheira com estacas, muralha com passarela e quatro torres de vigia de 15 blocos. Posto de comando, barracas, enfermaria e horta.",
+      "**Bunker abobadado**: um túnel de concreto de estilo soviético semienterrado sob uma crista de terra, em florestas e taigas. Beliches, mesas, cozinha e o rádio ao fundo.",
+      "**Bunker silo**: uma colina gramada com rampa de concreto e portões blindados. Por dentro, três andares circulares: posto de comando, dormitórios e geradores.",
       "O {{rádio}} lá dentro diz como está o abrigo: portas fechadas e quem ainda falta chegar."
      ]
     },
@@ -328,6 +330,16 @@
       "Um posto fortificado nas dunas: um talude de areia coroado por uma fileira dupla de gabiões e **arame farpado**. Só se entra pela guarita.",
       "Tendas modulares (operações, alojamento e enfermaria), um quartel de concreto bombardeado com **ninhos de atirador** e cofres enterrados, e uma torre de rádio de 32 blocos.",
       "O **hangar** atrás da torre guarda a artilharia: foguetes, explosivos e caixas de operações especiais que abrem após o alarme dele."
+     ]
+    },
+    {
+     "id": "metro",
+     "icon": "minecraft:rail",
+     "title": "Linha de metrô",
+     "text": [
+      "Muito rara: cerca de uma a cada 5.000 blocos. Três estações enterradas na ardósia profunda, ligadas por um túnel reto de uns 700 blocos: **Highfire**, **Prometeus** e **Olympia**.",
+      "Cada estação sai na superfície por um **monte de terra com um portal de concreto**. Dali, mais de cem degraus no escuro, com salas de serviço cheias de suprimentos nos patamares. Lá embaixo: plataformas, um trem abandonado e túneis com depósitos. Levem **tochas**.",
+      "**Highfire** guarda as reservas de uma equipe de combate; **Prometeus** era a estação de luxo, com joalheria e lojas; **Olympia**, o fim da linha, esconde um **cofre selado** com netherita que só abre depois do seu alarme. Encontrem com __/locate structure aidirector:metro__."
      ]
     }
    ]

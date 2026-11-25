@@ -129,14 +129,25 @@ public class RammerEntity extends SpecialInfectedEntity implements PinService.Pi
             if (carried == null && e instanceof ServerPlayer p && isFreeSurvivor(p) && PinService.pin(p, this, PinType.CARRY)) {
                 p.startRiding(this, true);
                 carried = p;
+                reportHits(carried, null);
                 continue;
             }
             fling(living);
+            if (living instanceof ServerPlayer hit) reportHits(carried, hit);
         }
 
         boolean wall = horizontalCollision;
         boolean tooFar = position().distanceTo(chargeStart) >= MAX_CHARGE || stateTicks > 60;
         if (wall || tooFar) endCharge(wall, carried);
+    }
+
+    /** Logros: supervivientes alcanzados por esta embestida. */
+    private void reportHits(@org.jetbrains.annotations.Nullable ServerPlayer carried,
+                            @org.jetbrains.annotations.Nullable ServerPlayer flungNow) {
+        java.util.List<ServerPlayer> hit = new java.util.ArrayList<>();
+        if (carried != null) hit.add(carried);
+        for (Entity e : flung) if (e instanceof ServerPlayer p && p != carried) hit.add(p);
+        com.igneko.aidirector.core.achievement.Achievements.onChargeHits(hit, flungNow);
     }
 
     /** Lanza por los aires y aturde a quien se cruce en la trayectoria. */

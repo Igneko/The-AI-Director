@@ -37,13 +37,14 @@ public final class SurvivorCapability {
         tag.putInt("IncapCount", d.incapCount());
         tag.putFloat("Bleed", d.bleedHealth());
         tag.putInt("Adrenaline", d.adrenalineTicks());
+        tag.putInt("Limbo", d.limboTicks());
         return tag;
     }
 
     public static void read(SurvivorHealthData d, CompoundTag tag) {
         if (!tag.contains("Perm")) return;
         d.restore(tag.getFloat("Perm"), tag.getFloat("Temp"), SurvivorState.byOrdinal(tag.getInt("State")),
-                tag.getInt("IncapCount"), tag.getFloat("Bleed"), tag.getInt("Adrenaline"), 0f, false);
+                tag.getInt("IncapCount"), tag.getFloat("Bleed"), tag.getInt("Adrenaline"), 0f, false, tag.getInt("Limbo"));
     }
 
     public static final class Provider implements ICapabilitySerializable<CompoundTag> {

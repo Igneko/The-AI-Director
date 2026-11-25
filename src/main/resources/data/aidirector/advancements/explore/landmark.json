@@ -1,0 +1,78 @@
+{
+  "parent": "aidirector:explore/root",
+  "display": {
+    "icon": {
+      "item": "minecraft:spyglass"
+    },
+    "title": {
+      "translate": "advancement.aidirector.explore.landmark.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.explore.landmark.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "landmark_port": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structure": "aidirector:landmark_port"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "landmark_dome": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structure": "aidirector:landmark_dome"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "landmark_fob": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structure": "aidirector:landmark_fob"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "landmark_port",
+      "landmark_dome",
+      "landmark_fob"
+    ]
+  ],
+  "rewards": {
+    "experience": 1500
+  }
+}

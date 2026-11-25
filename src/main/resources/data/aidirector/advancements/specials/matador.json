@@ -1,0 +1,29 @@
+{
+  "parent": "aidirector:specials/root",
+  "display": {
+    "icon": {
+      "item": "aidirector:rammer_spawn_egg"
+    },
+    "title": {
+      "translate": "advancement.aidirector.specials.matador.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.specials.matador.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "aidirector:achievement",
+      "conditions": {
+        "id": "matador"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 500
+  }
+}

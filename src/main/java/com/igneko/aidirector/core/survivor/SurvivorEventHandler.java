@@ -71,6 +71,11 @@ public final class SurvivorEventHandler {
         if (event.getEntity() instanceof ServerPlayer sp) {
             ReviveManager.cancelAllInvolving(sp);
             PinService.release(sp);
+            // Desconectarse en plena muerte aparente no la evita: se guarda como muerto.
+            SurvivorCapability.get(sp).filter(SurvivorHealthData::isLimbo).ifPresent(d -> {
+                d.forceDead();
+                sp.setHealth(0f);
+            });
         }
         com.igneko.aidirector.core.combat.ShoveService.forget(event.getEntity().getUUID());
     }
@@ -115,6 +120,11 @@ public final class SurvivorEventHandler {
 
         SurvivorHealthData.Outcome outcome = data.applyDamage(AIDirectorConfig.rules(),
                 SurvivorService.toSurvivorPoints(player, event.getAmount()));
+        // Sin compañero que pueda reanimarlo, la caída en Blanco y Negro no deja muerte aparente: mata.
+        if (outcome == SurvivorHealthData.Outcome.LIMBO && !SurvivorService.hasRescuer(player)) {
+            data.forceDead();
+            outcome = SurvivorHealthData.Outcome.KILLED;
+        }
 
         if (outcome == SurvivorHealthData.Outcome.KILLED) {
             event.setAmount(Float.MAX_VALUE);
@@ -135,14 +145,19 @@ public final class SurvivorEventHandler {
         SurvivorHealthData data = SurvivorCapability.get(player).orElse(null);
         if (data == null || data.isDead()) return;
 
-        if (event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY) || data.isIncapacitated()) {
+        if (event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY) || data.isIncapacitated() || data.isLimbo()) {
             data.forceDead();
             ReviveManager.cancelAllInvolving(player);
             return;
         }
 
         SurvivorHealthData.Outcome outcome = data.forceIncapacitate(AIDirectorConfig.rules());
-        if (outcome == SurvivorHealthData.Outcome.INCAPACITATED) {
+        if (outcome == SurvivorHealthData.Outcome.LIMBO && !SurvivorService.hasRescuer(player)) {
+            data.forceDead();
+            ReviveManager.cancelAllInvolving(player);
+            return;
+        }
+        if (outcome == SurvivorHealthData.Outcome.INCAPACITATED || outcome == SurvivorHealthData.Outcome.LIMBO) {
             event.setCanceled(true);
             player.setHealth(1f);
             SurvivorService.onOutcome(player, data, outcome);
@@ -185,14 +200,17 @@ public final class SurvivorEventHandler {
                     0.9f, 0.9f + player.getRandom().nextFloat() * 0.2f);
         }
 
-        SurvivorHealthData.Outcome outcome = data.tick(AIDirectorConfig.rules());
+        // Mientras alguien carga el desfibrilador sobre él, la cuenta atrás de la muerte aparente se detiene.
+        boolean held = data.isLimbo() && DefibService.isCharging(player);
+        SurvivorHealthData.Outcome outcome = held ? SurvivorHealthData.Outcome.NONE : data.tick(AIDirectorConfig.rules());
         if (outcome == SurvivorHealthData.Outcome.KILLED) {
             SurvivorService.killForReal(player);
             return;
         }
 
         SurvivorService.applyEffects(player, data);
-        if (data.isIncapacitated()) player.setDeltaMovement(new Vec3(0, Math.min(0, player.getDeltaMovement().y), 0));
+        if (data.isIncapacitated() || data.isLimbo()) player.setDeltaMovement(new Vec3(0, Math.min(0, player.getDeltaMovement().y), 0));
+        if (data.isLimbo()) player.stopUsingItem();
 
         if (data.consumeDirty() || player.tickCount % SYNC_INTERVAL_TICKS == 0) {
             SurvivorService.sync(player, data);
@@ -208,7 +226,7 @@ public final class SurvivorEventHandler {
 
     private static boolean isDowned(Player player) {
         return SurvivorService.isManaged(player)
-                && SurvivorCapability.get(player).map(SurvivorHealthData::isIncapacitated).orElse(false);
+                && SurvivorCapability.get(player).map(d -> d.isIncapacitated() || d.isLimbo()).orElse(false);
     }
 
     @SubscribeEvent

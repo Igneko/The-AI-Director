@@ -159,6 +159,7 @@ public final class SafeZoneManager {
         for (ServerPlayer p : level.players()) {
             if (p.isAlive() && radio.contains(p.blockPosition())) radio.inside.add(p.getUUID());
         }
+        checkBroadcast(level, radio);
         if (radio.inside.isEmpty()) {
             radio.securedTicks = 0;
             return;
@@ -210,8 +211,10 @@ public final class SafeZoneManager {
         BlockPos spawn = radio.spawn();
         float yaw = level.random.nextFloat() * 360f;
 
+        List<ServerPlayer> blackAndWhite = new ArrayList<>();
         for (ServerPlayer p : team) {
             SurvivorHealthData d = SurvivorCapability.get(p).orElse(null);
+            if (d != null && d.isAlive() && d.isBlackAndWhite(rules)) blackAndWhite.add(p);
             if (d != null) {
                 if (d.isIncapacitated() && cfg.reviveDowned()) d.completeRevive(rules);
                 float perm = Math.max(d.permHealth(), Math.min(rules.maxHealth(), cfg.minHealth()));
@@ -225,9 +228,11 @@ public final class SafeZoneManager {
             IntensityTracker.reset(p);
             radio.markCheckpoint(p.getUUID(), now);
 
-            title(p, Component.translatable("title.aidirector.saferoom.secured").withStyle(ChatFormatting.GREEN),
-                    Component.translatable(cfg.setSpawn() ? "title.aidirector.saferoom.checkpoint" : "title.aidirector.saferoom.rest")
-                            .withStyle(ChatFormatting.GRAY));
+            // Aviso lateral (candado que se cierra) en lugar del título grande del centro.
+            if (com.igneko.aidirector.network.ModNetwork.reachable(p)) {
+                com.igneko.aidirector.network.ModNetwork.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> p),
+                        new com.igneko.aidirector.network.SafeRoomSecuredPacket(cfg.setSpawn()));
+            }
             SegmentStats.report(p);
         }
 
@@ -247,12 +252,29 @@ public final class SafeZoneManager {
         Vec3 c = Vec3.atCenterOf(radio.getBlockPos());
         level.playSound(null, c.x, c.y, c.z, ModSounds.SAFEROOM_SECURED.get(), SoundSource.BLOCKS, 1.2f, 1f);
         level.sendParticles(ParticleTypes.HAPPY_VILLAGER, c.x, c.y + 0.6, c.z, 12, 0.4, 0.3, 0.4, 0.02);
+        com.igneko.aidirector.core.achievement.Achievements.onSecured(team, blackAndWhite, rescued);
     }
 
-    private static void title(ServerPlayer p, Component title, Component subtitle) {
-        p.connection.send(new ClientboundSetTitlesAnimationPacket(10, 50, 20));
-        p.connection.send(new ClientboundSetSubtitleTextPacket(subtitle));
-        p.connection.send(new ClientboundSetTitleTextPacket(title));
+    /** Horizontal (en bloques) alrededor de la radio que activa su transmisión. */
+    static final int BROADCAST_RANGE = 4;
+
+    /**
+     * La primera vez que alguien pasa junto a la radio (4 bloques a lo ancho y a lo largo, a su misma
+     * altura), emite su transmisión de campo para todos los que estén en el refugio.
+     */
+    private static void checkBroadcast(ServerLevel level, SafeRoomRadioBlockEntity radio) {
+        if (!AIDirectorConfig.safeRoom().radioBroadcasts() || radio.broadcast() != null) return;
+        BlockPos r = radio.getBlockPos();
+        for (ServerPlayer p : level.players()) {
+            if (!p.isAlive() || p.isSpectator()) continue;
+            BlockPos b = p.blockPosition();
+            if (Math.abs(b.getX() - r.getX()) > BROADCAST_RANGE || Math.abs(b.getZ() - r.getZ()) > BROADCAST_RANGE) continue;
+            if (b.getY() < r.getY() - 1 || b.getY() > r.getY() + 1) continue;
+            List<ServerPlayer> listeners = new ArrayList<>(team(level, radio));
+            if (!listeners.contains(p)) listeners.add(p);
+            RadioBroadcasts.broadcast(level, radio, listeners);
+            return;
+        }
     }
 
     /** Estado de la zona en la que está el jugador (para el HUD). */

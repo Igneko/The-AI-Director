@@ -14,16 +14,16 @@
           "weight": 6,
           "functions": [
             {
+              "function": "minecraft:set_nbt",
+              "tag": "{AmmoId:\"tacz:9mm\"}"
+            },
+            {
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
                 "min": 20,
                 "max": 48
               }
-            },
-            {
-              "function": "minecraft:set_nbt",
-              "tag": "{AmmoId:\"tacz:9mm\"}"
             }
           ]
         },
@@ -33,16 +33,16 @@
           "weight": 5,
           "functions": [
             {
+              "function": "minecraft:set_nbt",
+              "tag": "{AmmoId:\"tacz:12g\"}"
+            },
+            {
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
                 "min": 8,
                 "max": 20
               }
-            },
-            {
-              "function": "minecraft:set_nbt",
-              "tag": "{AmmoId:\"tacz:12g\"}"
             }
           ]
         },
@@ -52,16 +52,16 @@
           "weight": 4,
           "functions": [
             {
+              "function": "minecraft:set_nbt",
+              "tag": "{AmmoId:\"tacz:45acp\"}"
+            },
+            {
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
                 "min": 16,
                 "max": 40
               }
-            },
-            {
-              "function": "minecraft:set_nbt",
-              "tag": "{AmmoId:\"tacz:45acp\"}"
             }
           ]
         },
@@ -70,17 +70,17 @@
           "name": "tacz:ammo",
           "weight": 3,
           "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 20,
-                "max": 40
-              }
-            },
             {
               "function": "minecraft:set_nbt",
               "tag": "{AmmoId:\"tacz:556x45\"}"
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 20,
+                "max": 40
+              }
             }
           ]
         },
@@ -90,16 +90,16 @@
           "weight": 3,
           "functions": [
             {
+              "function": "minecraft:set_nbt",
+              "tag": "{AmmoId:\"tacz:762x39\"}"
+            },
+            {
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
                 "min": 20,
                 "max": 40
               }
-            },
-            {
-              "function": "minecraft:set_nbt",
-              "tag": "{AmmoId:\"tacz:762x39\"}"
             }
           ]
         },

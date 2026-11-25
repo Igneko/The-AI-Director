@@ -1,0 +1,29 @@
+{
+  "parent": "aidirector:specials/root",
+  "display": {
+    "icon": {
+      "item": "aidirector:wailer_spawn_egg"
+    },
+    "title": {
+      "translate": "advancement.aidirector.specials.wailer_melee.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.specials.wailer_melee.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "aidirector:achievement",
+      "conditions": {
+        "id": "wailer_melee"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 600
+  }
+}

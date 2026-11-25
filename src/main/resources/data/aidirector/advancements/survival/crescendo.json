@@ -1,0 +1,29 @@
+{
+  "parent": "aidirector:survival/root",
+  "display": {
+    "icon": {
+      "item": "aidirector:crescendo_alarm"
+    },
+    "title": {
+      "translate": "advancement.aidirector.survival.crescendo.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.survival.crescendo.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "aidirector:achievement",
+      "conditions": {
+        "id": "crescendo"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 300
+  }
+}

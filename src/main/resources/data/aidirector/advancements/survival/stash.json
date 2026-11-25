@@ -1,0 +1,29 @@
+{
+  "parent": "aidirector:survival/root",
+  "display": {
+    "icon": {
+      "item": "aidirector:supply_crate"
+    },
+    "title": {
+      "translate": "advancement.aidirector.survival.stash.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.survival.stash.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "aidirector:achievement",
+      "conditions": {
+        "id": "stash"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

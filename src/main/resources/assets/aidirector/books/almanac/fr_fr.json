@@ -254,11 +254,13 @@
     {
      "id": "shelters",
      "icon": "aidirector:safe_room_radio",
-     "title": "Trois abris",
+     "title": "Cinq abris",
      "text": [
       "**Bunker** : caché dans un monticule, en forêt et sur les collines. Tranchée en zigzag, porte blindée, escalier à 45°, sas de décontamination et poste de garde.",
       "**Hangar** : une voûte rouillée en pleine plaine, son grand portail soudé par des conteneurs. Mezzanine de tir, atelier, entrepôt et pont roulant.",
       "**Camp militaire** : tranchée à pieux, rempart avec chemin de ronde et quatre tours de guet de 15 blocs. Poste de commandement, tentes, infirmerie et potager.",
+      "**Bunker voûté** : un tunnel de béton de style soviétique à demi enterré sous une crête de terre, dans les forêts et les taïgas. Lits superposés, tables, cuisine et radio au fond.",
+      "**Bunker silo** : une colline herbeuse avec une rampe de béton et des portes blindées. À l'intérieur, trois niveaux circulaires : poste de commandement, dortoirs et groupes électrogènes.",
       "La {{radio}} à l'intérieur vous dit où en est l'abri : portes fermées et qui manque encore."
      ]
     },
@@ -328,6 +330,16 @@
       "Un poste fortifié sur les dunes : un talus de sable couronné d'une double rangée de gabions et de **barbelés**. On n'y entre que par le poste de contrôle.",
       "Des tentes modulaires (opérations, dortoir et infirmerie), une caserne en béton bombardée avec des **nids de tireur** et des coffres enterrés, et une tour radio de 32 blocs.",
       "Le **hangar** derrière la tour stocke l'artillerie : roquettes, explosifs et caisses d'opérations spéciales qui s'ouvrent après son alarme."
+     ]
+    },
+    {
+     "id": "metro",
+     "icon": "minecraft:rail",
+     "title": "Ligne de métro",
+     "text": [
+      "Très rare : environ une tous les 5 000 blocs. Trois stations enfouies dans l'ardoise des abîmes, reliées par un tunnel droit d'environ 700 blocs : **Highfire**, **Prometeus** et **Olympia**.",
+      "Chaque station débouche en surface par un **tertre percé d'un portail en béton**. De là, plus de cent marches dans le noir, avec des locaux techniques remplis de provisions sur les paliers. En bas : quais, un train abandonné et des tunnels bordés de réserves. Prenez des **torches**.",
+      "**Highfire** abrite les réserves d'une équipe de combat ; **Prometeus** était la station de luxe, avec bijouterie et boutiques ; **Olympia**, le terminus, cache une **chambre forte scellée** pleine de netherite qui ne s'ouvre qu'après son alarme. Trouvez-la avec __/locate structure aidirector:metro__."
      ]
     }
    ]

@@ -11,6 +11,14 @@
     {
       "structure": "aidirector:safe_room_camp",
       "weight": 2
+    },
+    {
+      "structure": "aidirector:safe_room_soviet",
+      "weight": 2
+    },
+    {
+      "structure": "aidirector:safe_room_silo",
+      "weight": 1
     }
   ],
   "placement": {

@@ -205,7 +205,7 @@ public final class DirectorManager {
             int[] count = zone == SafeZoneManager.ZoneStatus.NONE ? new int[]{0, 0} : SafeZoneManager.headcount(p);
             DirectorStatusPacket packet = new DirectorStatusPacket(zone, count[0], count[1],
                     CrescendoManager.secondsLeft(p), phase);
-            if (packet.equals(LAST_STATUS.get(p.getUUID()))) continue;
+            if (!ModNetwork.reachable(p) || packet.equals(LAST_STATUS.get(p.getUUID()))) continue;
             LAST_STATUS.put(p.getUUID(), packet);
             ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), packet);
         }

@@ -1,0 +1,29 @@
+{
+  "parent": "aidirector:survival/melee_200",
+  "display": {
+    "icon": {
+      "item": "aidirector:electric_guitar"
+    },
+    "title": {
+      "translate": "advancement.aidirector.survival.melee_all.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.survival.melee_all.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "aidirector:achievement",
+      "conditions": {
+        "id": "melee_all"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 600
+  }
+}

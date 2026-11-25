@@ -11,7 +11,7 @@ import java.util.UUID;
  */
 public final class SurvivorHealthData {
 
-    public enum Outcome { NONE, DAMAGED, INCAPACITATED, KILLED }
+    public enum Outcome { NONE, DAMAGED, INCAPACITATED, KILLED, LIMBO }
 
     private float permHealth;
     private float tempHealth;
@@ -19,6 +19,8 @@ public final class SurvivorHealthData {
     private int incapCount;
     private float bleedHealth;
     private int adrenalineTicks;
+    /** Ticks que le quedan en muerte aparente (solo en LIMBO). */
+    private int limboTicks;
 
     // Estado transitorio de reanimación (no se persiste en disco).
     private UUID reviverId;
@@ -60,6 +62,8 @@ public final class SurvivorHealthData {
     public boolean isAlive() { return state == SurvivorState.ALIVE; }
     public boolean isIncapacitated() { return state == SurvivorState.INCAPACITATED; }
     public boolean isDead() { return state == SurvivorState.DEAD; }
+    public boolean isLimbo() { return state == SurvivorState.LIMBO; }
+    public int limboTicks() { return limboTicks; }
 
     /** Tercera vida: la siguiente caída es mortal. */
     public boolean isBlackAndWhite(SurvivorRules rules) {
@@ -84,7 +88,7 @@ public final class SurvivorHealthData {
         float ratio = switch (state) {
             case ALIVE -> totalHealth() / rules.maxHealth();
             case INCAPACITATED -> bleedHealth / rules.bleedPool();
-            case DEAD -> 0f;
+            case DEAD, LIMBO -> 0f;
         };
         if (state == SurvivorState.DEAD) return 0f;
         return Math.max(0.5f, Math.min(vanillaMax, ratio * vanillaMax));
@@ -103,6 +107,8 @@ public final class SurvivorHealthData {
     /** Aplica daño en puntos L4D2. El daño se descuenta primero de la salud temporal. */
     public Outcome applyDamage(SurvivorRules rules, float amount) {
         if (amount <= 0f || state == SurvivorState.DEAD) return Outcome.NONE;
+        // En muerte aparente nada más puede dañarlo: solo corre el reloj (o lo reviven).
+        if (state == SurvivorState.LIMBO) return Outcome.NONE;
         dirty = true;
 
         if (state == SurvivorState.INCAPACITATED) {
@@ -118,7 +124,7 @@ public final class SurvivorHealthData {
         if (permHealth + tempHealth <= 0f) {
             permHealth = 0f;
             tempHealth = 0f;
-            return incapCount < rules.maxIncaps() ? incapacitate(rules) : kill();
+            return incapCount < rules.maxIncaps() ? incapacitate(rules) : enterLimbo();
         }
         return Outcome.DAMAGED;
     }
@@ -126,6 +132,10 @@ public final class SurvivorHealthData {
     /** Un tick de servidor (1/20 s): decaimiento temporal, sangrado y adrenalina. */
     public Outcome tick(SurvivorRules rules) {
         if (state == SurvivorState.DEAD) return Outcome.NONE;
+        if (state == SurvivorState.LIMBO) {
+            dirty |= limboTicks % SurvivorRules.TICKS_PER_SECOND == 0;
+            return --limboTicks <= 0 ? kill() : Outcome.NONE;
+        }
         float dt = 1f / SurvivorRules.TICKS_PER_SECOND;
 
         if (adrenalineTicks > 0) {
@@ -150,7 +160,7 @@ public final class SurvivorHealthData {
         if (state != SurvivorState.ALIVE) return Outcome.NONE;
         permHealth = 0f;
         tempHealth = 0f;
-        return incapCount < rules.maxIncaps() ? incapacitate(rules) : kill();
+        return incapCount < rules.maxIncaps() ? incapacitate(rules) : enterLimbo();
     }
 
     /** Marca (o quita, con {@link PinType#NONE}) el agarre de un Infectado Especial. */
@@ -250,6 +260,19 @@ public final class SurvivorHealthData {
         dirty = true;
     }
 
+    /** Un compañero lo reanimó con el desfibrilador durante la muerte aparente: vuelve con {@code health} y sin caídas. */
+    public boolean reviveFromLimbo(SurvivorRules rules, float health) {
+        if (state != SurvivorState.LIMBO) return false;
+        state = SurvivorState.ALIVE;
+        permHealth = Math.min(rules.maxHealth(), Math.max(1f, health));
+        tempHealth = 0f;
+        incapCount = 0;
+        limboTicks = 0;
+        bleedHealth = 0f;
+        dirty = true;
+        return true;
+    }
+
     /** Estado limpio tras reaparecer. */
     public void reset(SurvivorRules rules) {
         pinType = PinType.NONE;
@@ -260,6 +283,7 @@ public final class SurvivorHealthData {
         incapCount = 0;
         bleedHealth = 0f;
         adrenalineTicks = 0;
+        limboTicks = 0;
         reviverId = null;
         reviveProgress = 0f;
         reviveElapsedTicks = 0;
@@ -269,6 +293,14 @@ public final class SurvivorHealthData {
     /** Asignación directa (persistencia, red y comandos de depuración). */
     public void restore(float perm, float temp, SurvivorState state, int incapCount, float bleed,
                         int adrenalineTicks, float reviveProgress, boolean beingRevived) {
+        // Sin dato de muerte aparente (comandos, pruebas): se conserva el reloj si sigue en ese estado.
+        restore(perm, temp, state, incapCount, bleed, adrenalineTicks, reviveProgress, beingRevived,
+                state == SurvivorState.LIMBO ? limboTicks : 0);
+    }
+
+    public void restore(float perm, float temp, SurvivorState state, int incapCount, float bleed,
+                        int adrenalineTicks, float reviveProgress, boolean beingRevived, int limboTicks) {
+        this.limboTicks = state == SurvivorState.LIMBO ? Math.max(0, limboTicks) : 0;
         this.permHealth = Math.max(0f, perm);
         this.tempHealth = Math.max(0f, temp);
         this.state = state;
@@ -284,7 +316,7 @@ public final class SurvivorHealthData {
     /** Copia profunda (PlayerEvent.Clone al cambiar de dimensión). */
     public void copyFrom(SurvivorHealthData other) {
         restore(other.permHealth, other.tempHealth, other.state, other.incapCount, other.bleedHealth,
-                other.adrenalineTicks, 0f, false);
+                other.adrenalineTicks, 0f, false, other.limboTicks);
     }
 
     private Outcome incapacitate(SurvivorRules rules) {
@@ -297,7 +329,24 @@ public final class SurvivorHealthData {
         return Outcome.INCAPACITATED;
     }
 
+    /** La caída en Blanco y Negro: no mata en el acto, deja una cuenta atrás para que lo reanimen. */
+    private Outcome enterLimbo() {
+        state = SurvivorState.LIMBO;
+        limboTicks = SurvivorRules.LIMBO_TICKS;
+        pinType = PinType.NONE;
+        pinnerEntityId = -1;
+        permHealth = 0f;
+        tempHealth = 0f;
+        bleedHealth = 0f;
+        reviverId = null;
+        reviveProgress = 0f;
+        reviveElapsedTicks = 0;
+        dirty = true;
+        return Outcome.LIMBO;
+    }
+
     private Outcome kill() {
+        limboTicks = 0;
         state = SurvivorState.DEAD;
         pinType = PinType.NONE;
         pinnerEntityId = -1;

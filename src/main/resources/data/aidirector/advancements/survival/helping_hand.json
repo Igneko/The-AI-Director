@@ -1,0 +1,29 @@
+{
+  "parent": "aidirector:survival/root",
+  "display": {
+    "icon": {
+      "item": "aidirector:pain_pills"
+    },
+    "title": {
+      "translate": "advancement.aidirector.survival.helping_hand.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.survival.helping_hand.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "aidirector:achievement",
+      "conditions": {
+        "id": "helping_hand"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 50
+  }
+}

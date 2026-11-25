@@ -78,7 +78,14 @@ public class CrescendoAlarmBlock extends HorizontalDirectionalBlock implements E
             return InteractionResult.sidedSuccess(level.isClientSide());
         }
         ServerLevel server = (ServerLevel) level;
-        if (player.isCreative() && player.isShiftKeyDown()) {
+        boolean lastStand = com.igneko.aidirector.core.laststand.LastStandManager.isLastStandAlarm(server, pos, alarm);
+        if (player.isCreative() && player.isShiftKeyDown() && lastStand) {
+            // Para repetir pruebas: la última resistencia vuelve a estar disponible (y se recalcula la puerta).
+            alarm.setCompleted(false);
+            BlockPos door = com.igneko.aidirector.core.laststand.LastStandManager.doorOf(server, pos, alarm);
+            player.displayClientMessage(Component.translatable("message.aidirector.laststand.reset",
+                    door.getX(), door.getY(), door.getZ()).withStyle(ChatFormatting.AQUA), true);
+        } else if (player.isCreative() && player.isShiftKeyDown()) {
             alarm.cycleMode();
             player.displayClientMessage(Component.translatable("message.aidirector.alarm.mode", alarm.describeMode()), true);
         } else if (CrescendoManager.isActiveAt(server, pos)) {
@@ -87,6 +94,8 @@ public class CrescendoAlarmBlock extends HorizontalDirectionalBlock implements E
             } else {
                 player.displayClientMessage(Component.translatable("message.aidirector.alarm.jammed").withStyle(ChatFormatting.RED), true);
             }
+        } else if (com.igneko.aidirector.core.laststand.LastStandManager.isLastStandAlarm(server, pos, alarm) && player instanceof net.minecraft.server.level.ServerPlayer sp) {
+            com.igneko.aidirector.core.laststand.LastStandManager.press(server, pos, alarm, sp);
         } else if (CrescendoManager.isActive(server)) {
             player.displayClientMessage(Component.translatable("message.aidirector.alarm.busy").withStyle(ChatFormatting.YELLOW), true);
         } else {

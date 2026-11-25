@@ -30,7 +30,7 @@ public final class DownedPoseHandler {
         if (event.phase != TickEvent.Phase.END || !event.side.isClient()) return;
         Player player = event.player;
         boolean downed = !player.isSpectator() && !player.isCreative()
-                && SurvivorCapability.get(player).map(d -> d.isIncapacitated() || d.pinType().lying()).orElse(false);
+                && SurvivorCapability.get(player).map(d -> d.isIncapacitated() || d.isLimbo() || d.pinType().lying()).orElse(false);
         if (!downed) return;
 
         player.setForcedPose(Pose.SWIMMING);

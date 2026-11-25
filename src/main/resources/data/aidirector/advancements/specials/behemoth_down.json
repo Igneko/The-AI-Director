@@ -1,0 +1,29 @@
+{
+  "parent": "aidirector:specials/root",
+  "display": {
+    "icon": {
+      "item": "aidirector:behemoth_spawn_egg"
+    },
+    "title": {
+      "translate": "advancement.aidirector.specials.behemoth_down.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.specials.behemoth_down.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "aidirector:achievement",
+      "conditions": {
+        "id": "behemoth_down"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 400
+  }
+}

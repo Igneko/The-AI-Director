@@ -1,0 +1,29 @@
+{
+  "parent": "aidirector:specials/clean_cut",
+  "display": {
+    "icon": {
+      "item": "minecraft:lead"
+    },
+    "title": {
+      "translate": "advancement.aidirector.specials.acid_choke.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.specials.acid_choke.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "aidirector:achievement",
+      "conditions": {
+        "id": "acid_choke"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 200
+  }
+}

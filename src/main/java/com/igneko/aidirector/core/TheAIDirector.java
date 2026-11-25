@@ -41,6 +41,7 @@ public class TheAIDirector {
         ModWeapons.register(modBus);
         com.igneko.aidirector.registry.ModBlocks.register(modBus);
         com.igneko.aidirector.registry.ModStructures.register(modBus);
+        com.igneko.aidirector.registry.ModLoot.register(modBus);
 
         // Bus global de Forge (eventos de juego).
         MinecraftForge.EVENT_BUS.register(new CommandRegistry());
@@ -60,8 +61,11 @@ public class TheAIDirector {
         MinecraftForge.EVENT_BUS.register(new com.igneko.aidirector.core.director.SegmentStats());
         MinecraftForge.EVENT_BUS.register(new com.igneko.aidirector.world.saferoom.SafeZoneManager());
         MinecraftForge.EVENT_BUS.register(new com.igneko.aidirector.world.saferoom.StructureGuard());
+        MinecraftForge.EVENT_BUS.register(new com.igneko.aidirector.world.structure.MetroInfested());
         MinecraftForge.EVENT_BUS.register(new com.igneko.aidirector.core.survivor.SquadService());
         MinecraftForge.EVENT_BUS.register(new com.igneko.aidirector.core.survivor.DefibService());
+        MinecraftForge.EVENT_BUS.register(new com.igneko.aidirector.core.achievement.Achievements());
+        MinecraftForge.EVENT_BUS.register(new com.igneko.aidirector.core.laststand.LastStandManager());
     }
 
     private void onRegisterCapabilities(RegisterCapabilitiesEvent event) {
@@ -70,5 +74,7 @@ public class TheAIDirector {
 
     private void onCommonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(ModNetwork::register);
+        event.enqueueWork(() -> net.minecraft.advancements.CriteriaTriggers.register(
+                com.igneko.aidirector.core.achievement.AchievementTrigger.INSTANCE));
     }
 }

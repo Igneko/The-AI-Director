@@ -394,6 +394,7 @@ final class DomeBuilder {
         c.crate(162, G + 1, 102, Direction.WEST, SupplyCrateBlock.Kind.ARMORY, false);
         c.crate(162, G + 1, 105, Direction.WEST, SupplyCrateBlock.Kind.THROWABLES, false);
         c.armorStand(160, G + 1, 107, Direction.SOUTH, new ItemStack(Items.IRON_HELMET), new ItemStack(Items.IRON_CHESTPLATE));
+        c.container(159, G + 1, 104, facing(Blocks.CHEST, Direction.EAST), loot("dome_police"));
         // Bancos de trabajo mecánico.
         Block[] bench = {Blocks.SMITHING_TABLE, Blocks.GRINDSTONE, Blocks.ANVIL, Blocks.CRAFTING_TABLE, Blocks.BLAST_FURNACE};
         for (int i = 0; i < 10; i++) c.set(162, G + 1, 112 + i * 2, bench[i % bench.length].defaultBlockState());
@@ -463,6 +464,7 @@ final class DomeBuilder {
             c.set(161, G + 1, z, s(Blocks.IRON_BLOCK));
             c.set(161, G + 2, z, s(Blocks.LIGHTNING_ROD));
         }
+        c.container(162, G + 1, 143, facing(Blocks.BARREL, Direction.UP), loot("dome_mechanic"));
         c.fill(160, G + 3, 142, 160, G + 3, 155, s(Blocks.CHAIN).setValue(ChainBlock.AXIS, Direction.Axis.Z));
         c.fill(149, G + 2, 154, 160, G + 2, 154, s(Blocks.CHAIN).setValue(ChainBlock.AXIS, Direction.Axis.X));
         c.air(149, G + 2, 155, 150, G + 2, DZ1 + 1);

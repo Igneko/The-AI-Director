@@ -1,0 +1,11 @@
+{
+  "structures": [
+    {
+      "structure": "aidirector:metro",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "aidirector:metro_line"
+  }
+}

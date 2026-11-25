@@ -27,20 +27,41 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Acechador: depredador agazapado que salta en parábola sobre su presa y la inmoviliza en el suelo,
- * desgarrándola cada medio segundo. Un salto desde gran altura (≥ 15 bloques) causa daño extra.
- * Se libera matándolo o empujándolo; también se le puede aturdir en pleno salto.
+ * Acechador: depredador agazapado que salta sobre su presa y la inmoviliza en el suelo, desgarrándola cada
+ * medio segundo. Un salto desde gran altura (≥ 15 bloques por encima) causa daño extra.
+ *
+ * <p>Salta desde hasta {@value #LEAP_RANGE} bloques con una trayectoria balística calculada para caer
+ * justo donde estará la presa, y la corrige en el aire. Si falla, vuelve a intentarlo enseguida: hasta
+ * {@value #LEAP_CHAIN} saltos seguidos; tras el tercer fallo descansa {@value #CHAIN_COOLDOWN} ticks.
+ * Se libera matándolo o empujándolo; también se le puede derribar en pleno salto.
  */
 public class LurkerEntity extends SpecialInfectedEntity implements PinService.Pinner {
 
     public static final int STATE_IDLE = 0, STATE_CROUCH = 1, STATE_LEAP = 2, STATE_PINNING = 3;
 
-    private static final int CROUCH_TICKS = 14;
-    private static final int LEAP_COOLDOWN = 50;
+    /** Distancia máxima (horizontal) desde la que salta. */
+    public static final double LEAP_RANGE = 7.0;
+    /** Saltos seguidos antes del descanso, y lo que dura el descanso (10 s). */
+    public static final int LEAP_CHAIN = 3, CHAIN_COOLDOWN = 200;
+    private static final int CROUCH_TICKS = 9, RETRY_CROUCH_TICKS = 5;
+    /** Tras soltar a una presa (o que lo empujen) espera un poco antes de volver a cazar. */
+    private static final int RELEASE_COOLDOWN = 40;
+    /** Gravedad del salto (algo mayor que la normal: saltos rápidos y tensos). */
+    private static final double LEAP_GRAVITY = 0.09;
+    /** Velocidad horizontal del salto (bloques/tick) y límites del tiempo de vuelo. */
+    private static final double LEAP_SPEED = 0.85;
+    private static final int MIN_FLIGHT = 6, MAX_FLIGHT = 14;
 
-    private int cooldown = 40;
+    private int cooldown = 20;
     private int stateTicks;
     private double leapStartY;
+    /** Saltos fallidos seguidos. */
+    private int misses;
+    /** Trayectoria planificada del salto en curso. */
+    private double leapVx, leapVy, leapVz;
+    private int flightTicks;
+    /** Cuándo terminó el último salto: si pasa un rato sin saltar, la racha de fallos se olvida. */
+    private long lastLeapEnd;
 
     public LurkerEntity(EntityType<? extends Monster> type, Level level) {
         super(type, level, new Sounds(ModSounds.LURKER_AMBIENT, ModSounds.LURKER_HURT, ModSounds.LURKER_DEATH, ModSounds.LURKER_SPAWN));
@@ -48,20 +69,31 @@ public class LurkerEntity extends SpecialInfectedEntity implements PinService.Pi
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return baseAttributes(50, 0.32, l4d(5));
+        return baseAttributes(50, 0.34, l4d(5));
     }
 
     @Override
     protected void registerBehaviourGoals() {
-        goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.15, true) {
+        // Se acerca corriendo hasta tener a tiro el salto y ahí acecha; solo pelea cuerpo a cuerpo pegado a
+        // la presa o mientras descansa tras fallar tres saltos.
+        goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.3, true) {
             @Override
-            public boolean canUse() { return getState() == STATE_IDLE && super.canUse(); }
+            public boolean canUse() { return getState() == STATE_IDLE && wantsToChase() && super.canUse(); }
             @Override
-            public boolean canContinueToUse() { return getState() == STATE_IDLE && super.canContinueToUse(); }
+            public boolean canContinueToUse() { return getState() == STATE_IDLE && wantsToChase() && super.canContinueToUse(); }
         });
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 16f));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
+    }
+
+    /** ¿Debe perseguir (en vez de acechar para saltar)? */
+    private boolean wantsToChase() {
+        LivingEntity target = getTarget();
+        if (target == null) return true;
+        double dx = target.getX() - getX(), dz = target.getZ() - getZ(), d2 = dx * dx + dz * dz;
+        boolean inLeapRange = d2 <= (LEAP_RANGE - 0.5) * (LEAP_RANGE - 0.5) && d2 >= 2.25;
+        return !inLeapRange || cooldown > 60 || !hasLineOfSight(target);
     }
 
     @Override
@@ -79,11 +111,15 @@ public class LurkerEntity extends SpecialInfectedEntity implements PinService.Pi
 
     private void tryStartPounce() {
         LivingEntity target = getTarget();
+        if (misses > 0 && tickCount - lastLeapEnd > 100) misses = 0;
         if (cooldown > 0 || target == null || !onGround() || !isFreeSurvivor(target)) return;
-        double dist = distanceTo(target);
-        if (dist < 3 || dist > 18 || !hasLineOfSight(target)) return;
+        double dx = target.getX() - getX(), dz = target.getZ() - getZ();
+        double horizontal = Math.sqrt(dx * dx + dz * dz);
+        double dy = target.getY() - getY();
+        // Desde lo alto puede lanzarse desde más abajo de la presa hasta 7 bloques por encima (o por debajo).
+        if (horizontal < 1.5 || horizontal > LEAP_RANGE || dy > 3 || dy < -LEAP_RANGE || !hasLineOfSight(target)) return;
         setState(STATE_CROUCH);
-        stateTicks = 0;
+        stateTicks = misses > 0 ? CROUCH_TICKS - RETRY_CROUCH_TICKS : 0;
         getNavigation().stop();
         playSound(ModSounds.LURKER_AMBIENT.get(), 1.2f, 0.8f);
     }
@@ -98,15 +134,17 @@ public class LurkerEntity extends SpecialInfectedEntity implements PinService.Pi
         getLookControl().setLookAt(target, 60f, 60f);
         if (stateTicks < CROUCH_TICKS) return;
 
-        // Predicción simple: dónde estará la presa cuando aterricemos.
-        double dist = distanceTo(target);
-        double flight = Math.max(6, dist / 1.2);
-        Vec3 aim = target.position().add(target.getDeltaMovement().multiply(flight * 0.6, 0, flight * 0.6));
-        Vec3 dir = flatDirectionTo(aim);
-        double horizontal = Math.min(1.7, 0.45 + dist * 0.09);
-        double vertical = 0.5 + Math.max(-0.2, Math.min(0.5, (aim.y - getY()) * 0.06));
+        // Trayectoria balística: tiempo de vuelo según la distancia y punto de caída donde estará la presa.
+        double dist = Math.sqrt(distanceToSqr(target.getX(), getY(), target.getZ()));
+        flightTicks = (int) Math.max(MIN_FLIGHT, Math.min(MAX_FLIGHT, Math.round(dist / LEAP_SPEED)));
+        Vec3 drift = target.getDeltaMovement().multiply(1, 0, 1).scale(flightTicks * 0.85);
+        Vec3 aim = target.position().add(drift).add(0, 0.4, 0);
+        leapVx = (aim.x - getX()) / flightTicks;
+        leapVz = (aim.z - getZ()) / flightTicks;
+        // y(t) = y0 + vy·t − g·t²/2  →  vy para caer a la altura de la presa al acabar el vuelo.
+        leapVy = (aim.y - getY()) / flightTicks + LEAP_GRAVITY * flightTicks / 2.0;
         faceTowards(aim);
-        setDeltaMovement(dir.x * horizontal, vertical, dir.z * horizontal);
+        setDeltaMovement(leapVx, leapVy, leapVz);
         hasImpulse = true;
         leapStartY = getY();
         setState(STATE_LEAP);
@@ -120,30 +158,64 @@ public class LurkerEntity extends SpecialInfectedEntity implements PinService.Pi
             endLeap();
             return;
         }
-        for (Entity e : level().getEntities(this, getBoundingBox().inflate(0.45))) {
+        for (Entity e : level().getEntities(this, getBoundingBox().inflate(0.6))) {
             if (e instanceof ServerPlayer victim && isFreeSurvivor(victim) && PinService.pin(victim, this, PinType.POUNCE)) {
                 double fall = leapStartY - getY();
                 hurtPinned(victim, 5f + (fall >= 15 ? (float) Math.min(25, fall) : 0f));
                 setState(STATE_PINNING);
                 stateTicks = 0;
+                misses = 0;
                 setTarget(victim);
                 return;
             }
         }
-        if (stateTicks > 4 && (onGround() || isInWater())) endLeap();
+        // Vuelo guiado: sigue la parábola y, mientras queda vuelo, corrige el rumbo hacia la presa.
+        if (stateTicks <= flightTicks + 6 && !horizontalCollision) {
+            LivingEntity target = getTarget();
+            int remaining = flightTicks - stateTicks;
+            if (target != null && target.isAlive() && remaining > 1) {
+                double wantX = (target.getX() - getX()) / remaining, wantZ = (target.getZ() - getZ()) / remaining;
+                leapVx += (wantX - leapVx) * 0.3;
+                leapVz += (wantZ - leapVz) * 0.3;
+                double speed = Math.sqrt(leapVx * leapVx + leapVz * leapVz);
+                if (speed > 1.3) {
+                    leapVx *= 1.3 / speed;
+                    leapVz *= 1.3 / speed;
+                }
+            }
+            setDeltaMovement(leapVx, leapVy - LEAP_GRAVITY * stateTicks, leapVz);
+        }
+        if (stateTicks > 3 && (onGround() || isInWater())) endLeap();
         if (stateTicks > 60) endLeap();
     }
 
+    /** Salto fallido: lo vuelve a intentar enseguida, hasta {@link #LEAP_CHAIN} veces; luego descansa. */
     private void endLeap() {
         setState(STATE_IDLE);
-        cooldown = LEAP_COOLDOWN;
+        lastLeapEnd = tickCount;
+        misses++;
+        if (misses >= LEAP_CHAIN) {
+            misses = 0;
+            cooldown = CHAIN_COOLDOWN;
+        } else {
+            cooldown = 2;
+        }
+    }
+
+    /** Para las pruebas: saltos fallidos seguidos y espera actual. */
+    public int misses() {
+        return misses;
+    }
+
+    public int leapCooldown() {
+        return cooldown;
     }
 
     private void tickPinning() {
         ServerPlayer victim = PinService.victimOf(this);
         if (victim == null) {
             setState(STATE_IDLE);
-            cooldown = LEAP_COOLDOWN;
+            cooldown = RELEASE_COOLDOWN;
             return;
         }
         getNavigation().stop();
@@ -160,7 +232,8 @@ public class LurkerEntity extends SpecialInfectedEntity implements PinService.Pi
     @Override
     public void onVictimReleased(ServerPlayer victim) {
         setState(STATE_IDLE);
-        cooldown = LEAP_COOLDOWN;
+        misses = 0;
+        cooldown = RELEASE_COOLDOWN;
         knockback(0.6, victim.getX() - getX(), victim.getZ() - getZ());
     }
 

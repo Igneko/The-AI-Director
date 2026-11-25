@@ -254,11 +254,13 @@
     {
      "id": "shelters",
      "icon": "aidirector:safe_room_radio",
-     "title": "Tre rifugi",
+     "title": "Cinque rifugi",
      "text": [
       "**Bunker**: nascosto in un tumulo tra boschi e colline. Trincea a zigzag, porta blindata, scala a 45°, camera di decontaminazione e posto di guardia.",
       "**Hangar**: una volta arrugginita in aperta pianura, col grande portone saldato da container. Soppalco di tiro, officina, magazzino e gru.",
       "**Accampamento militare**: trincea con pali, muro con camminamento e quattro torri di guardia da 15 blocchi. Posto di comando, tende, infermeria e orto.",
+      "**Bunker a volta**: un tunnel di cemento di stile sovietico semisepolto sotto un dorso di terra, nei boschi e nelle taighe. Cuccette, tavoli, cucina e radio in fondo.",
+      "**Bunker silo**: una collina erbosa con una rampa di cemento e portoni blindati. Dentro, tre piani circolari: posto di comando, dormitori e generatori.",
       "La {{radio}} all'interno ti dice com'è messo il rifugio: porte chiuse e chi manca ancora."
      ]
     },
@@ -328,6 +330,16 @@
       "Un avamposto fortificato sulle dune: un terrapieno di sabbia coronato da una doppia fila di gabbioni e **filo spinato**. Si entra solo dal posto di guardia.",
       "Tende modulari (operazioni, camerata e infermeria), una caserma di cemento bombardata con **nidi da tiratore** e casseforti sepolte, e una torre radio di 32 blocchi.",
       "L'**hangar** dietro la torre custodisce l'artiglieria: razzi, esplosivi e casse per operazioni speciali che si aprono dopo il suo allarme."
+     ]
+    },
+    {
+     "id": "metro",
+     "icon": "minecraft:rail",
+     "title": "Linea della metropolitana",
+     "text": [
+      "Rarissima: circa una ogni 5.000 blocchi. Tre stazioni sepolte nell'ardesia profonda, unite da un tunnel rettilineo di circa 700 blocchi: **Highfire**, **Prometeus** e **Olympia**.",
+      "Ogni stazione sbuca in superficie da un **tumulo con un portale di cemento**. Da lì, più di cento gradini al buio, con locali di servizio pieni di provviste sui pianerottoli. Sotto: banchine, un treno abbandonato e gallerie piene di magazzini. Portate delle **torce**.",
+      "**Highfire** custodisce le riserve di una squadra d'assalto; **Prometeus** era la stazione di lusso, con gioielleria e negozi; **Olympia**, il capolinea, nasconde un **caveau sigillato** con netherite che si apre solo dopo il suo allarme. Trovatela con __/locate structure aidirector:metro__."
      ]
     }
    ]

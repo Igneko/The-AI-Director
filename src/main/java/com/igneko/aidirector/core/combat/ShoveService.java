@@ -66,7 +66,7 @@ public final class ShoveService {
             if (shove(player, target, cfg, cfg.knockback(), hit)) chain(player, target, cfg, hit);
         }
 
-        ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+        if (ModNetwork.reachable(player)) ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
                 new ShoveCooldownPacket(fatigue.lastCooldown(), fatigue.isFatigued(cfg.fatigue())));
         return true;
     }

@@ -118,6 +118,7 @@ public class FirePatchEntity extends Entity {
                 continue;
             }
             e.invulnerableTime = 0;
+            com.igneko.aidirector.core.achievement.Achievements.onBurned(this, fire().getEntity(), e);
             if (e instanceof BehemothEntity) {
                 // El Coloso no muere en el charco: se prende y arde (pierde vida y acelera).
                 e.hurt(fire(), cfg.molotovDamage() * 0.25f);

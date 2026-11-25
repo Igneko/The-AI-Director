@@ -2,6 +2,8 @@ package com.igneko.aidirector.item;
 
 import com.igneko.aidirector.config.AIDirectorConfig;
 import com.igneko.aidirector.core.survivor.DefibService;
+import com.igneko.aidirector.core.survivor.SurvivorCapability;
+import com.igneko.aidirector.core.survivor.SurvivorHealthData;
 import com.igneko.aidirector.entity.SurvivorBodyEntity;
 import com.igneko.aidirector.registry.ModSounds;
 import net.minecraft.ChatFormatting;
@@ -68,11 +70,36 @@ public class DefibrillatorItem extends Item {
         return best;
     }
 
+    /**
+     * Compañero en muerte aparente (pantalla negra) al que apunta el jugador, o el más cercano a sus pies.
+     * Funciona en ambos lados: el cliente conoce el estado de los jugadores que ve.
+     */
+    @Nullable
+    public static Player findLimbo(Player rescuer) {
+        Vec3 eye = rescuer.getEyePosition();
+        Vec3 end = eye.add(rescuer.getLookAngle().scale(REACH));
+        Player best = null;
+        double bestDist = Double.MAX_VALUE;
+        for (Player other : rescuer.level().players()) {
+            if (other == rescuer || other.distanceToSqr(rescuer) > (REACH + 1) * (REACH + 1)) continue;
+            if (!SurvivorCapability.get(other).map(SurvivorHealthData::isLimbo).orElse(false)) continue;
+            double d = other.getBoundingBox().inflate(0.35).clip(eye, end).map(eye::distanceToSqr)
+                    .orElse(other.distanceToSqr(rescuer) < 1.8 * 1.8 ? 100.0 + other.distanceToSqr(rescuer) : Double.MAX_VALUE);
+            if (d < bestDist) {
+                bestDist = d;
+                best = other;
+            }
+        }
+        return best;
+    }
+
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         SurvivorBodyEntity body = findBody(player);
-        if (body == null) {
+        Player limbo = findLimbo(player);
+        if (limbo instanceof ServerPlayer sp) DefibService.markCharging(sp);
+        if (body == null && limbo == null) {
             if (!level.isClientSide()) {
                 player.displayClientMessage(Component.translatable("message.aidirector.defib.no_body").withStyle(ChatFormatting.GRAY), true);
             }
@@ -87,13 +114,21 @@ public class DefibrillatorItem extends Item {
 
     @Override
     public void onUseTick(Level level, LivingEntity user, ItemStack stack, int remaining) {
-        if (level.isClientSide() || !(user instanceof Player player) || remaining % 5 != 0) return;
-        if (findBody(player) == null) player.stopUsingItem();
+        if (level.isClientSide() || !(user instanceof Player player)) return;
+        Player limbo = findLimbo(player);
+        if (limbo instanceof ServerPlayer sp) DefibService.markCharging(sp);
+        if (remaining % 5 != 0) return;
+        if (limbo == null && findBody(player) == null) player.stopUsingItem();
     }
 
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity user) {
         if (level.isClientSide() || !(user instanceof ServerPlayer player)) return stack;
+        // Primero quien está en muerte aparente: es el que tiene la cuenta atrás.
+        if (findLimbo(player) instanceof ServerPlayer limbo && DefibService.reviveFromLimbo(limbo, player)) {
+            if (!player.getAbilities().instabuild) stack.shrink(1);
+            return stack;
+        }
         SurvivorBodyEntity body = findBody(player);
         UUID owner = body == null ? null : body.owner();
         ServerPlayer dead = owner == null ? null : player.server.getPlayerList().getPlayer(owner);

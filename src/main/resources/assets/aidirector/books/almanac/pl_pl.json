@@ -254,11 +254,13 @@
     {
      "id": "shelters",
      "icon": "aidirector:safe_room_radio",
-     "title": "Trzy schrony",
+     "title": "Pięć schronów",
      "text": [
       "**Bunkier**: ukryty w kopcu w lasach i na wzgórzach. Rów w zygzak, pancerne drzwi, schody pod kątem 45°, śluza odkażająca i posterunek.",
       "**Hangar**: zardzewiałe sklepienie na otwartej równinie, wielka brama zaspawana kontenerami. Antresola strzelecka, warsztat, magazyn i suwnica.",
       "**Obóz wojskowy**: rów z palami, mur z chodnikiem i cztery wieże strażnicze po 15 bloków. Stanowisko dowodzenia, namioty, lazaret i ogródek.",
+      "**Bunkier sklepiony**: półzakopany betonowy tunel w stylu radzieckim pod ziemnym grzbietem, w lasach i tajgach. Prycze, stoły, kuchnia i radio na końcu.",
+      "**Bunkier silos**: trawiasty pagórek z betonową rampą i pancernymi wrotami. W środku trzy okrągłe piętra: stanowisko dowodzenia, sypialnie i generatory.",
       "{{Radio}} w środku powie ci, jak stoi schron: czy drzwi są zamknięte i kogo jeszcze brakuje."
      ]
     },
@@ -328,6 +330,16 @@
       "Ufortyfikowany posterunek na wydmach: wał z piasku zwieńczony podwójnym rzędem gabionów i **drutem kolczastym**. Wejść można tylko przez punkt kontrolny.",
       "Namioty modułowe (dowodzenie, koszary i ambulatorium), zbombardowane betonowe koszary z **gniazdami strzelców** i zakopanymi sejfami oraz wieża radiowa o wysokości 32 bloków.",
       "**Hangar** za wieżą skrywa artylerię: rakiety, materiały wybuchowe i skrzynie sił specjalnych, które otwierają się po jego alarmie."
+     ]
+    },
+    {
+     "id": "metro",
+     "icon": "minecraft:rail",
+     "title": "Linia metra",
+     "text": [
+      "Bardzo rzadka: mniej więcej jedna na 5000 bloków. Trzy stacje zakopane w głębinowym łupku, połączone prostym tunelem długości ok. 700 bloków: **Highfire**, **Prometeus** i **Olympia**.",
+      "Każda stacja wychodzi na powierzchnię przez **kopiec z betonowym portalem**. Stamtąd ponad sto stopni w ciemności, a na podestach pomieszczenia techniczne pełne zapasów. Na dole: perony, porzucony pociąg i tunele z magazynami. Weźcie **pochodnie**.",
+      "**Highfire** skrywa zapasy oddziału bojowego; **Prometeus** była luksusową stacją z jubilerem i sklepami; **Olympia**, stacja końcowa, ukrywa **zapieczętowany skarbiec** z netherytem, który otwiera się dopiero po alarmie. Szukajcie jej poleceniem __/locate structure aidirector:metro__."
      ]
     }
    ]

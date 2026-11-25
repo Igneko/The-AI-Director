@@ -30,6 +30,8 @@ public class SupplyCrateBlockEntity extends BlockEntity {
     private final Set<UUID> looted = new HashSet<>();
     /** Las cajas que empezaron cerradas guardan botín de nivel 2 (recompensa de un Crescendo). */
     private boolean reward;
+    /** Caja de armamento pesado (cámara de Olympia): minigun con munición de sobra. */
+    private boolean heavy;
 
     public SupplyCrateBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlocks.SUPPLY_CRATE_BE.get(), pos, state);
@@ -41,14 +43,24 @@ public class SupplyCrateBlockEntity extends BlockEntity {
         setChanged();
     }
 
+    public void setHeavy(boolean heavy) {
+        this.heavy = heavy;
+        setChanged();
+    }
+
+    public boolean isHeavy() {
+        return heavy;
+    }
+
     void open(ServerPlayer player, SupplyCrateBlock.Kind kind) {
         if (!looted.add(player.getUUID())) {
             player.displayClientMessage(Component.translatable("message.aidirector.crate.taken").withStyle(ChatFormatting.GRAY), true);
             return;
         }
         setChanged();
+        com.igneko.aidirector.core.achievement.Achievements.onCrateOpened(player);
         ServerLevel level = player.serverLevel();
-        List<ItemStack> loot = SupplyDirector.roll(kind, level, player, reward);
+        List<ItemStack> loot = heavy ? SupplyDirector.rollHeavy(level, player, reward) : SupplyDirector.roll(kind, level, player, reward);
         BlockPos pos = getBlockPos();
         for (ItemStack stack : loot) {
             ItemEntity item = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5, stack);
@@ -69,6 +81,7 @@ public class SupplyCrateBlockEntity extends BlockEntity {
         for (UUID id : looted) list.add(StringTag.valueOf(id.toString()));
         tag.put("Looted", list);
         tag.putBoolean("Reward", reward);
+        if (heavy) tag.putBoolean("Heavy", true);
     }
 
     @Override
@@ -82,5 +95,6 @@ public class SupplyCrateBlockEntity extends BlockEntity {
             }
         }
         reward = tag.getBoolean("Reward");
+        heavy = tag.getBoolean("Heavy");
     }
 }

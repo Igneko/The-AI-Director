@@ -1,0 +1,29 @@
+{
+  "parent": "aidirector:survival/close_call",
+  "display": {
+    "icon": {
+      "item": "aidirector:safe_room_radio"
+    },
+    "title": {
+      "translate": "advancement.aidirector.survival.full_squad.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.survival.full_squad.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "aidirector:achievement",
+      "conditions": {
+        "id": "full_squad"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 400
+  }
+}

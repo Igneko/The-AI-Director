@@ -36,10 +36,6 @@
       "required": false
     },
     {
-      "id": "appliedenergistics2:certus_quartz_crystal",
-      "required": false
-    },
-    {
       "id": "ae2:certus_quartz_crystal",
       "required": false
     },

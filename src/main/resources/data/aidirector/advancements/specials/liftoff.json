@@ -1,0 +1,29 @@
+{
+  "parent": "aidirector:specials/matador",
+  "display": {
+    "icon": {
+      "item": "minecraft:feather"
+    },
+    "title": {
+      "translate": "advancement.aidirector.specials.liftoff.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.specials.liftoff.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "aidirector:achievement",
+      "conditions": {
+        "id": "liftoff"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 250
+  }
+}

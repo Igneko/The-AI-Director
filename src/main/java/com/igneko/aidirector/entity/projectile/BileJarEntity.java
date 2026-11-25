@@ -94,6 +94,10 @@ public class BileJarEntity extends ThrowableProjectile {
             BileService.coverMob(living);
         }
         // Salpicadura: los infectados alrededor también quedan marcados.
+        if (getOwner() instanceof ServerPlayer thrower && (directHit instanceof com.igneko.aidirector.entity.infected.BehemothEntity
+                || !server.getEntitiesOfClass(com.igneko.aidirector.entity.infected.BehemothEntity.class, getBoundingBox().inflate(2.5)).isEmpty())) {
+            com.igneko.aidirector.core.achievement.Achievements.grant(thrower, "bile_behemoth");
+        }
         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(2.5),
                 e -> e.isAlive() && !(e instanceof Player) && e != directHit)) {
             BileService.coverMob(e);

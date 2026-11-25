@@ -1,0 +1,29 @@
+{
+  "parent": "aidirector:survival/first_kill",
+  "display": {
+    "icon": {
+      "item": "aidirector:machete"
+    },
+    "title": {
+      "translate": "advancement.aidirector.survival.melee_200.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.survival.melee_200.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "aidirector:achievement",
+      "conditions": {
+        "id": "melee_200"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 300
+  }
+}

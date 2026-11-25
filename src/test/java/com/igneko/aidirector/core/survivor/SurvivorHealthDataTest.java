@@ -66,8 +66,63 @@ class SurvivorHealthDataTest {
             assertEquals(30, d.tempHealth(), EPS);
         }
         assertTrue(d.isBlackAndWhite(R));
-        assertEquals(SurvivorHealthData.Outcome.KILLED, d.applyDamage(R, 500));
+        // La caída en Blanco y Negro ya no mata en el acto: deja una muerte aparente de LIMBO_SECONDS.
+        assertEquals(SurvivorHealthData.Outcome.LIMBO, d.applyDamage(R, 500));
+        assertTrue(d.isLimbo());
+        assertFalse(d.isDead());
+        assertEquals(SurvivorRules.LIMBO_TICKS, d.limboTicks());
+    }
+
+    @Test
+    void limboExpiresIntoRealDeathAfterFiveSeconds() {
+        SurvivorHealthData d = new SurvivorHealthData(R);
+        d.restore(50, 0, SurvivorState.ALIVE, R.maxIncaps(), 0, 0, 0, false);
+        assertEquals(SurvivorHealthData.Outcome.LIMBO, d.applyDamage(R, 500));
+        ticks(d, SurvivorRules.LIMBO_TICKS - 1);
+        assertTrue(d.isLimbo());
+        assertEquals(SurvivorHealthData.Outcome.KILLED, d.tick(R));
         assertTrue(d.isDead());
+    }
+
+    @Test
+    void limboIgnoresFurtherDamageAndCannotBeRevivedByHand() {
+        SurvivorHealthData d = new SurvivorHealthData(R);
+        d.restore(50, 0, SurvivorState.ALIVE, R.maxIncaps(), 0, 0, 0, false);
+        d.applyDamage(R, 500);
+        assertEquals(SurvivorHealthData.Outcome.NONE, d.applyDamage(R, 500));
+        assertEquals(SurvivorHealthData.Outcome.NONE, d.forceIncapacitate(R));
+        assertFalse(d.beginRevive(UUID.randomUUID()), "solo el desfibrilador reanima en muerte aparente");
+        assertTrue(d.isLimbo());
+        assertEquals(0f, d.speedMultiplier(R), 0f);
+    }
+
+    @Test
+    void defibrillatorBringsLimboBackWithHealthAndNoStrikes() {
+        SurvivorHealthData d = new SurvivorHealthData(R);
+        d.restore(50, 0, SurvivorState.ALIVE, R.maxIncaps(), 0, 0, 0, false);
+        d.applyDamage(R, 500);
+        ticks(d, 40);
+        assertTrue(d.reviveFromLimbo(R, 50));
+        assertTrue(d.isAlive());
+        assertEquals(50, d.permHealth(), EPS);
+        assertEquals(0, d.incapCount());
+        assertEquals(0, d.limboTicks());
+        assertFalse(d.reviveFromLimbo(R, 50), "ya no está en muerte aparente");
+    }
+
+    @Test
+    void limboSurvivesCopyAndRestoreWithItsClock() {
+        SurvivorHealthData d = new SurvivorHealthData(R);
+        d.restore(50, 0, SurvivorState.ALIVE, R.maxIncaps(), 0, 0, 0, false);
+        d.applyDamage(R, 500);
+        ticks(d, 30);
+        SurvivorHealthData copy = new SurvivorHealthData(R);
+        copy.copyFrom(d);
+        assertTrue(copy.isLimbo());
+        assertEquals(d.limboTicks(), copy.limboTicks());
+        // El reloj no se reinicia por un restore sin dato de limbo (comandos de depuración).
+        d.restore(0, 0, d.state(), d.incapCount(), 0, 0, 0, false);
+        assertEquals(copy.limboTicks(), d.limboTicks());
     }
 
     @Test

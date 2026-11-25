@@ -1,0 +1,29 @@
+{
+  "parent": "aidirector:explore/tuned_in",
+  "display": {
+    "icon": {
+      "item": "minecraft:writable_book"
+    },
+    "title": {
+      "translate": "advancement.aidirector.explore.polyglot.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.explore.polyglot.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "aidirector:achievement",
+      "conditions": {
+        "id": "polyglot"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 500
+  }
+}

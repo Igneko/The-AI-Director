@@ -429,6 +429,10 @@ final class FobBuilder {
         c.fill(x0 + 1, G + 33, z0 + 1, x0 + 3, G + 33, z0 + 3, s(Blocks.POLISHED_BLACKSTONE_SLAB));
         c.set(x0 + 2, G + 33, z0 + 1, AIR);
         c.set(x0 + 2, G + 34, z0 + 2, s(Blocks.LIGHTNING_ROD));
+        // Puesto de tirador en lo alto de la torre.
+        c.container(x0 + 3, G + 34, z0 + 3, facing(Blocks.CHEST, Direction.WEST), loot("fob_assault"));
+        c.set(x0 + 1, G + 34, z0 + 3, slab(Blocks.SMOOTH_SANDSTONE_SLAB, false));
+        c.set(x0 + 3, G + 34, z0 + 1, slab(Blocks.SMOOTH_SANDSTONE_SLAB, false));
         // Parábolas: oeste, norte y este.
         for (int y = G + 28; y <= G + 30; y++) {
             for (int i = 1; i <= 3; i++) {

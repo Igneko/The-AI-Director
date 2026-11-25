@@ -1,0 +1,29 @@
+{
+  "parent": "aidirector:specials/root",
+  "display": {
+    "icon": {
+      "item": "aidirector:katana"
+    },
+    "title": {
+      "translate": "advancement.aidirector.specials.clean_cut.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.specials.clean_cut.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "aidirector:achievement",
+      "conditions": {
+        "id": "clean_cut"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 300
+  }
+}

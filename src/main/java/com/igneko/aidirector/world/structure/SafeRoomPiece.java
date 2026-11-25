@@ -59,6 +59,8 @@ public class SafeRoomPiece extends StructurePiece implements CanvasHost {
             case BUNKER -> BunkerBuilder.build(canvas);
             case HANGAR -> HangarBuilder.build(canvas);
             case CAMP -> CampBuilder.build(canvas);
+            case SOVIET -> SovietBunkerBuilder.build(canvas);
+            case SILO -> SiloBuilder.build(canvas);
         }
     }
 

@@ -1,0 +1,103 @@
+{
+  "parent": "aidirector:explore/safe_room",
+  "display": {
+    "icon": {
+      "item": "aidirector:safe_room_radio"
+    },
+    "title": {
+      "translate": "advancement.aidirector.explore.all_shelters.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.explore.all_shelters.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "safe_room_bunker": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structure": "aidirector:safe_room_bunker"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "safe_room_hangar": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structure": "aidirector:safe_room_hangar"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "safe_room_camp": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structure": "aidirector:safe_room_camp"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "safe_room_soviet": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structure": "aidirector:safe_room_soviet"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "safe_room_silo": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structure": "aidirector:safe_room_silo"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 1500
+  }
+}

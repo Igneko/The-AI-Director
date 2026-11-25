@@ -1,0 +1,29 @@
+{
+  "parent": "aidirector:survival/root",
+  "display": {
+    "icon": {
+      "item": "aidirector:safe_room_door"
+    },
+    "title": {
+      "translate": "advancement.aidirector.survival.close_call.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.survival.close_call.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "aidirector:achievement",
+      "conditions": {
+        "id": "close_call"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 300
+  }
+}

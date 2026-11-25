@@ -66,6 +66,47 @@ public final class PinService {
         return type == PinType.NONE || type.canShoot();
     }
 
+    // ------------------------------------------------------------------ escudo del atrapado
+
+    /** Quien tiene atrapado a {@code victim}, en cualquier lado (en el cliente, por el id sincronizado). */
+    @Nullable
+    private static Entity capturer(Player victim) {
+        if (victim instanceof ServerPlayer sp) return pinnerOf(sp);
+        return SurvivorCapability.get(victim).filter(SurvivorHealthData::isPinned)
+                .map(d -> victim.level().getEntity(d.pinnerEntityId())).orElse(null);
+    }
+
+    /**
+     * Un disparo de un compañero que alcanza a alguien atrapado por un especial no le toca: la bala se le
+     * "pasa" al infectado que lo tiene atrapado (sin efecto de impacto en el superviviente, sin daño ni
+     * desgaste de armadura).
+     */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void onGunHurt(com.tacz.guns.api.event.common.EntityHurtByGunEvent.Pre event) {
+        if (!(event.getHurtEntity() instanceof Player victim) || !(event.getAttacker() instanceof Player shooter) || shooter == victim) return;
+        if (!SurvivorCapability.get(victim).map(SurvivorHealthData::isPinned).orElse(false)) return;
+        Entity pinner = capturer(victim);
+        if (pinner != null && pinner.isAlive()) {
+            event.setHurtEntity(pinner);
+            event.setHeadshot(false);
+        } else {
+            event.setCanceled(true);
+        }
+    }
+
+    /** Cualquier otro daño de un jugador (cuerpo a cuerpo, fuego, explosiones...) al atrapado va al infectado. */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void onPinnedAttacked(net.minecraftforge.event.entity.living.LivingAttackEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer victim) || !isPinned(victim)) return;
+        if (!(event.getSource().getEntity() instanceof Player attacker) || attacker == victim) return;
+        event.setCanceled(true);
+        Mob pinner = pinnerOf(victim);
+        if (pinner != null && pinner.isAlive() && event.getAmount() > 0) {
+            pinner.invulnerableTime = 0;
+            pinner.hurt(event.getSource(), event.getAmount());
+        }
+    }
+
     @Nullable
     public static Mob pinnerOf(ServerPlayer victim) {
         Pin pin = PINS.get(victim.getUUID());
@@ -87,7 +128,7 @@ public final class PinService {
     public static boolean pin(ServerPlayer victim, Mob pinner, PinType type) {
         if (!SurvivorService.isManaged(victim) || !victim.isAlive()) return false;
         SurvivorHealthData data = SurvivorCapability.get(victim).orElse(null);
-        if (data == null || data.isDead()) return false;
+        if (data == null || data.isDead() || data.isLimbo()) return false;
         Pin existing = PINS.get(victim.getUUID());
         if (existing != null && existing.pinner() != pinner) return false;
 
@@ -95,6 +136,7 @@ public final class PinService {
         data.setPin(pinner.getId(), type);
         ReviveManager.cancelAllInvolving(victim);
         victim.stopUsingItem();
+        com.igneko.aidirector.core.achievement.Achievements.onPinChanged(victim, type);
         SurvivorService.applyEffects(victim, data);
         SurvivorService.sync(victim, data);
         // TODO Fase 3: notificar al AI Director (sube la intensidad del equipo).
@@ -105,6 +147,7 @@ public final class PinService {
     public static void setType(ServerPlayer victim, PinType type) {
         Pin pin = PINS.get(victim.getUUID());
         if (pin == null) return;
+        com.igneko.aidirector.core.achievement.Achievements.onPinChanged(victim, type);
         SurvivorCapability.get(victim).ifPresent(d -> {
             d.setPin(pin.pinner().getId(), type);
             SurvivorService.applyEffects(victim, d);
@@ -114,6 +157,7 @@ public final class PinService {
 
     public static void release(ServerPlayer victim) {
         Pin pin = PINS.remove(victim.getUUID());
+        if (pin != null) com.igneko.aidirector.core.achievement.Achievements.onPinChanged(victim, PinType.NONE);
         SurvivorCapability.get(victim).ifPresent(d -> {
             if (!d.isPinned()) return;
             d.clearPin();
@@ -218,7 +262,7 @@ public final class PinService {
         List<ServerPlayer> list = new ArrayList<>();
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (!SurvivorService.isManaged(p) || !p.isAlive()) continue;
-            SurvivorCapability.get(p).filter(d -> !d.isDead()).ifPresent(d -> list.add(p));
+            SurvivorCapability.get(p).filter(d -> !d.isDead() && !d.isLimbo()).ifPresent(d -> list.add(p));
         }
         return list;
     }

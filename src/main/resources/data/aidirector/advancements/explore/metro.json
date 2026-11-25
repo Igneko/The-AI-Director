@@ -1,0 +1,44 @@
+{
+  "parent": "aidirector:explore/root",
+  "display": {
+    "icon": {
+      "item": "minecraft:rail"
+    },
+    "title": {
+      "translate": "advancement.aidirector.explore.metro.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.explore.metro.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "metro": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structure": "aidirector:metro"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "metro"
+    ]
+  ],
+  "rewards": {
+    "experience": 2500
+  }
+}

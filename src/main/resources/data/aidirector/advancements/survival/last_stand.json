@@ -1,0 +1,29 @@
+{
+  "parent": "aidirector:survival/crescendo",
+  "display": {
+    "icon": {
+      "item": "minecraft:netherite_chestplate"
+    },
+    "title": {
+      "translate": "advancement.aidirector.survival.last_stand.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.survival.last_stand.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "aidirector:achievement",
+      "conditions": {
+        "id": "last_stand"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 3000
+  }
+}

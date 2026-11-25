@@ -254,11 +254,13 @@
     {
      "id": "shelters",
      "icon": "aidirector:safe_room_radio",
-     "title": "Three shelters",
+     "title": "Five shelters",
      "text": [
       "**Bunker**: hidden in a mound in forests and hills. A zigzag trench, an armored door, a 45° staircase, a decontamination airlock and a guard post.",
       "**Hangar**: a corroded vault on open plains with its huge gate welded shut by containers. Mezzanine to shoot from, workshop, storage and a crane.",
       "**Military camp**: a trench with stakes, a wall with a walkway and four 15-block watchtowers. Command post, tents, infirmary and garden.",
+      "**Vault bunker**: a half-buried Soviet-style concrete tunnel under an earth ridge, in forests and taigas. Bunks, tables, a kitchen and the radio at the back.",
+      "**Silo bunker**: a grassy hill with a concrete ramp and blast doors. Inside, three circular floors: command post, dormitories and generators.",
       "The {{radio}} inside tells you how the shelter stands: closed doors and who is still missing."
      ]
     },
@@ -328,6 +330,16 @@
       "A walled outpost on the dunes: a sand berm crowned with a double row of gabion walls and **concertina wire**. The only way in is the guarded checkpoint.",
       "Modular tents (operations, barracks and infirmary), a bombed-out concrete barracks with **marksman nests** and buried safes, and a 32-block radio tower.",
       "The **hangar** behind the tower stores artillery: rockets, explosives and special operations crates that open after its alarm."
+     ]
+    },
+    {
+     "id": "metro",
+     "icon": "minecraft:rail",
+     "title": "Metro line",
+     "text": [
+      "Very rare: about one every 5,000 blocks. Three stations buried in the deepslate and joined by a straight tunnel some 700 blocks long: **Highfire**, **Prometeus** and **Olympia**.",
+      "Each station reaches the surface through a **mound with a concrete portal**. From there, over a hundred steps in the dark, with service rooms full of supplies on the landings. Below: platforms, an abandoned train and tunnels lined with storerooms. Bring **torches**.",
+      "**Highfire** holds a combat team's reserves; **Prometeus** was the upscale station, with a jeweler and shops; **Olympia**, the end of the line, hides a **sealed vault** of netherite that only opens after its alarm. Find it with __/locate structure aidirector:metro__."
      ]
     }
    ]

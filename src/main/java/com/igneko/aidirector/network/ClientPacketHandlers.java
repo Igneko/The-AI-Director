@@ -24,12 +24,12 @@ final class ClientPacketHandlers {
 
         SurvivorCapability.get(player).ifPresent(d -> {
             d.restore(msg.perm(), msg.temp(), msg.state(), msg.incapCount(), msg.bleed(), msg.adrenalineTicks(),
-                    msg.reviveProgress(), msg.beingRevived());
+                    msg.reviveProgress(), msg.beingRevived(), msg.limboTicks());
             d.setPin(msg.pinnerId(), msg.pinType());
         });
 
         // La pose se calcula localmente en cada tick: hay que forzarla también en el cliente.
-        boolean lying = msg.state() == SurvivorState.INCAPACITATED || msg.pinType().lying();
+        boolean lying = msg.state() == SurvivorState.INCAPACITATED || msg.state() == SurvivorState.LIMBO || msg.pinType().lying();
         player.setForcedPose(lying ? Pose.SWIMMING : null);
     }
 
@@ -43,5 +43,25 @@ final class ClientPacketHandlers {
 
     static void handleDirectorStatus(DirectorStatusPacket msg) {
         com.igneko.aidirector.client.ClientSquadState.updateStatus(msg);
+    }
+
+    static void handleSafeRoomSecured(SafeRoomSecuredPacket msg) {
+        com.igneko.aidirector.client.hud.SafeRoomNotification.show(msg.checkpoint());
+    }
+
+    static void handleLastStandStatus(LastStandStatusPacket msg) {
+        com.igneko.aidirector.client.laststand.LastStandClient.onStatus(msg.inside(), msg.needed(), msg.ticksLeft(), msg.soloPresses());
+    }
+
+    static void handleLastStandCinematic(LastStandCinematicPacket msg) {
+        com.igneko.aidirector.client.laststand.LastStandClient.start(msg);
+    }
+
+    static void handleLastStandMusic(LastStandMusicPacket msg) {
+        com.igneko.aidirector.client.laststand.LastStandClient.music(msg.play());
+    }
+
+    static void handleRadioBroadcast(RadioBroadcastPacket msg) {
+        com.igneko.aidirector.client.radio.RadioBroadcastClient.start(msg.clip());
     }
 }

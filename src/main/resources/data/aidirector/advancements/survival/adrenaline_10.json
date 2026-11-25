@@ -1,0 +1,29 @@
+{
+  "parent": "aidirector:survival/helping_hand",
+  "display": {
+    "icon": {
+      "item": "aidirector:adrenaline"
+    },
+    "title": {
+      "translate": "advancement.aidirector.survival.adrenaline_10.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.survival.adrenaline_10.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "aidirector:achievement",
+      "conditions": {
+        "id": "adrenaline_10"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 400
+  }
+}

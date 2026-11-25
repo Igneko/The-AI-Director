@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:is_forest",
+    "#minecraft:is_taiga",
+    "minecraft:snowy_plains",
+    "minecraft:snowy_slopes",
+    "minecraft:grove",
+    "minecraft:old_growth_pine_taiga",
+    "minecraft:dark_forest",
+    "minecraft:windswept_forest",
+    "minecraft:meadow"
+  ]
+}

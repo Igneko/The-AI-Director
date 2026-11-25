@@ -74,7 +74,10 @@ public class BehemothRockEntity extends ThrowableProjectile {
         if (isInvulnerableTo(source) || level().isClientSide()) return false;
         if (source.getEntity() == getOwner()) return false;
         integrity -= amount;
-        if (integrity <= 0) shatter();
+        if (integrity <= 0) {
+            if (source.getEntity() instanceof net.minecraft.server.level.ServerPlayer p) com.igneko.aidirector.core.achievement.Achievements.grant(p, "rock_shot");
+            shatter();
+        }
         return true;
     }
 

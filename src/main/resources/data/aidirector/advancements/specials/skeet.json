@@ -1,0 +1,29 @@
+{
+  "parent": "aidirector:specials/root",
+  "display": {
+    "icon": {
+      "item": "aidirector:lurker_spawn_egg"
+    },
+    "title": {
+      "translate": "advancement.aidirector.specials.skeet.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.specials.skeet.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "aidirector:achievement",
+      "conditions": {
+        "id": "skeet"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 300
+  }
+}

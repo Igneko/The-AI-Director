@@ -1,0 +1,29 @@
+{
+  "parent": "aidirector:survival/root",
+  "display": {
+    "icon": {
+      "item": "aidirector:crowbar"
+    },
+    "title": {
+      "translate": "advancement.aidirector.survival.first_kill.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.survival.first_kill.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "aidirector:achievement",
+      "conditions": {
+        "id": "first_kill"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 25
+  }
+}

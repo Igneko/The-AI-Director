@@ -24,6 +24,9 @@ public record SurvivorRules(
         float severeLimpSpeed
 ) {
     public static final int TICKS_PER_SECOND = 20;
+    /** Segundos de muerte aparente (pantalla negra) antes de morir de verdad si nadie reanima. */
+    public static final int LIMBO_SECONDS = 15;
+    public static final int LIMBO_TICKS = LIMBO_SECONDS * TICKS_PER_SECOND;
 
     public static final SurvivorRules DEFAULTS = new SurvivorRules(
             100f,   // maxHealth

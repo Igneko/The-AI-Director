@@ -254,11 +254,13 @@
     {
      "id": "shelters",
      "icon": "aidirector:safe_room_radio",
-     "title": "Drei Schutzräume",
+     "title": "Fünf Unterkünfte",
      "text": [
       "**Bunker**: versteckt in einem Hügel in Wäldern und Bergen. Zickzack-Graben, Panzertür, 45°-Treppe, Dekontaminationsschleuse und Wachposten.",
       "**Hangar**: ein verrostetes Gewölbe auf offener Ebene, das große Tor mit Containern zugeschweißt. Schießempore, Werkstatt, Lager und Kran.",
       "**Militärlager**: Graben mit Pfählen, Mauer mit Wehrgang und vier 15 Blöcke hohe Wachtürme. Kommandoposten, Zelte, Lazarett und Garten.",
+      "**Gewölbebunker**: ein halb vergrabener Betontunnel sowjetischer Bauart unter einem Erdrücken, in Wäldern und Taigen. Pritschen, Tische, Küche und das Funkgerät im hinteren Teil.",
+      "**Silobunker**: ein Grashügel mit Betonrampe und Panzertoren. Innen drei runde Etagen: Kommandoposten, Schlafsäle und Generatoren.",
       "Das {{Funkgerät}} drinnen sagt dir, wie es um den Schutzraum steht: geschlossene Türen und wer noch fehlt."
      ]
     },
@@ -328,6 +330,16 @@
       "Ein befestigter Posten auf den Dünen: ein Sandwall mit einer doppelten Reihe Gabionen und **Stacheldrahtrollen**. Hinein geht es nur über den Kontrollposten.",
       "Modulzelte (Einsatzzentrale, Unterkunft und Lazarett), eine zerbombte Betonkaserne mit **Schützennestern** und vergrabenen Tresoren sowie ein 32 Blöcke hoher Funkturm.",
       "Der **Hangar** hinter dem Turm lagert Artillerie: Raketen, Sprengstoff und Kisten für Spezialeinsätze, die sich nach seinem Alarm öffnen."
+     ]
+    },
+    {
+     "id": "metro",
+     "icon": "minecraft:rail",
+     "title": "U-Bahn-Linie",
+     "text": [
+      "Sehr selten: etwa eine alle 5.000 Blöcke. Drei Stationen tief im Tiefenschiefer, verbunden durch einen geraden Tunnel von rund 700 Blöcken: **Highfire**, **Prometeus** und **Olympia**.",
+      "Jede Station mündet an der Oberfläche in einen **Erdhügel mit Betonportal**. Von dort führen über hundert Stufen ins Dunkel, mit Versorgungsräumen voller Vorräte auf den Absätzen. Unten: Bahnsteige, ein verlassener Zug und Tunnel mit Lagerräumen. Nehmt **Fackeln** mit.",
+      "**Highfire** birgt die Reserven eines Kampfteams; **Prometeus** war die Luxusstation mit Juwelier und Geschäften; **Olympia**, die Endstation, verbirgt einen **versiegelten Tresorraum** mit Netherit, der sich erst nach seinem Alarm öffnet. Sucht sie mit __/locate structure aidirector:metro__."
      ]
     }
    ]

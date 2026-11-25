@@ -101,7 +101,7 @@ public abstract class SpecialInfectedEntity extends Monster implements GeoEntity
     /** Solo persiguen a supervivientes gestionados (no creativo/espectador) y vivos. */
     public static boolean isSurvivor(LivingEntity entity) {
         return entity instanceof Player p && SurvivorService.isManaged(p) && p.isAlive()
-                && SurvivorCapability.get(p).map(d -> !d.isDead()).orElse(false);
+                && SurvivorCapability.get(p).map(d -> !d.isDead() && !d.isLimbo()).orElse(false);
     }
 
     public static boolean isFreeSurvivor(LivingEntity entity) {

@@ -1,0 +1,29 @@
+{
+  "parent": "aidirector:specials/rodeo",
+  "display": {
+    "icon": {
+      "item": "minecraft:saddle"
+    },
+    "title": {
+      "translate": "advancement.aidirector.specials.acid_ride.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.specials.acid_ride.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "aidirector:achievement",
+      "conditions": {
+        "id": "acid_ride"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 250
+  }
+}

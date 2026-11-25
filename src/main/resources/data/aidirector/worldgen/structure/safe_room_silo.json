@@ -1,0 +1,8 @@
+{
+  "type": "aidirector:safe_room",
+  "variant": "silo",
+  "biomes": "#aidirector:has_structure/safe_room_silo",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

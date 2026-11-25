@@ -1,0 +1,29 @@
+{
+  "parent": "aidirector:specials/matador",
+  "display": {
+    "icon": {
+      "item": "minecraft:minecart"
+    },
+    "title": {
+      "translate": "advancement.aidirector.specials.express.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.specials.express.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "aidirector:achievement",
+      "conditions": {
+        "id": "express"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 200
+  }
+}

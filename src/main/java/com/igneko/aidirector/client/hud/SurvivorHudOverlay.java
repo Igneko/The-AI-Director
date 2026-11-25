@@ -41,6 +41,8 @@ public final class SurvivorHudOverlay implements IGuiOverlay {
         event.registerAbove(VanillaGuiOverlay.PLAYER_HEALTH.id(), "survivor_health", new SurvivorHudOverlay());
         event.registerBelowAll("black_and_white_vignette", SurvivorHudOverlay::renderBlackAndWhiteVignette);
         event.registerBelowAll("bile_splatter", SurvivorHudOverlay::renderBile);
+        // Muerte aparente: pantalla en negro por ENCIMA de todo (HUD, chat...) con el aviso en rojo.
+        event.registerAboveAll("limbo_blackout", SurvivorHudOverlay::renderLimbo);
         MinecraftForge.EVENT_BUS.addListener(SurvivorHudOverlay::hideVanillaHearts);
     }
 
@@ -95,6 +97,25 @@ public final class SurvivorHudOverlay implements IGuiOverlay {
             SurvivorCapability.get(target).filter(SurvivorHealthData::isBeingRevived)
                     .ifPresent(t -> drawReviveBar(g, font, width, height, t.reviveProgress()));
         }
+    }
+
+    private static void renderLimbo(ForgeGui gui, GuiGraphics g, float partialTick, int width, int height) {
+        Player player = Minecraft.getInstance().player;
+        if (player == null) return;
+        SurvivorHealthData data = SurvivorCapability.get(player).orElse(null);
+        if (data == null || !data.isLimbo()) return;
+        Font font = Minecraft.getInstance().font;
+        g.fill(0, 0, width, height, 0xFF000000);
+        // La cuenta se recibe cada segundo del servidor; se muestra redondeada hacia arriba.
+        int seconds = Math.max(1, (data.limboTicks() + SurvivorRules.TICKS_PER_SECOND - 1) / SurvivorRules.TICKS_PER_SECOND);
+        float pulse = 0.8f + 0.2f * (float) Math.sin((player.tickCount + partialTick) * 0.25);
+        int red = 0xFF000000 | ((int) (0xCC * pulse) << 16) | ((int) (0x10 * pulse) << 8) | (int) (0x10 * pulse);
+        g.pose().pushPose();
+        g.pose().translate(width / 2f, height / 2f - 22, 0);
+        g.pose().scale(3f, 3f, 1f);
+        g.drawCenteredString(font, Component.translatable("hud.aidirector.limbo.title"), 0, 0, red);
+        g.pose().popPose();
+        g.drawCenteredString(font, Component.translatable("hud.aidirector.limbo.subtitle", seconds), width / 2, height / 2 + 6, 0xFFAA2222);
     }
 
     /** Viñeta roja tenue en los bordes durante el estado Blanco y Negro (late con el corazón). */

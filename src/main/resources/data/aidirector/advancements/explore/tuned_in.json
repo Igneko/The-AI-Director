@@ -1,0 +1,29 @@
+{
+  "parent": "aidirector:explore/root",
+  "display": {
+    "icon": {
+      "item": "aidirector:safe_room_radio"
+    },
+    "title": {
+      "translate": "advancement.aidirector.explore.tuned_in.title"
+    },
+    "description": {
+      "translate": "advancement.aidirector.explore.tuned_in.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "aidirector:achievement",
+      "conditions": {
+        "id": "tuned_in"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

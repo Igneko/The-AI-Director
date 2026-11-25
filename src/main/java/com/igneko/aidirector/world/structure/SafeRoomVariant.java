@@ -6,7 +6,7 @@ import net.minecraft.util.StringRepresentable;
 import java.util.Locale;
 
 /**
- * Las tres variantes de refugio y su huella (ancho x, alto y, fondo z en coordenadas locales).
+ * Las variantes de refugio y su huella (ancho x, alto y, fondo z en coordenadas locales).
  *
  * @param groundLevel altura local del suelo natural (el búnker está casi todo bajo tierra)
  * @param maxSlope    desnivel máximo del terreno que se acepta para construirlo
@@ -14,7 +14,11 @@ import java.util.Locale;
 public enum SafeRoomVariant implements StringRepresentable {
     BUNKER(25, 24, 34, 14, 12),
     HANGAR(21, 15, 34, 0, 9),
-    CAMP(49, 18, 49, 0, 9);
+    CAMP(49, 18, 49, 0, 9),
+    /** Búnker de bóveda semienterrado (hormigón soviético). */
+    SOVIET(20, 14, 32, 2, 7),
+    /** Búnker silo de tres plantas bajo una loma. */
+    SILO(24, 30, 34, 16, 7);
 
     public static final Codec<SafeRoomVariant> CODEC = StringRepresentable.fromEnum(SafeRoomVariant::values);
 

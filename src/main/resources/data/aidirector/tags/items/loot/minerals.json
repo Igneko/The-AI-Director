@@ -1,0 +1,65 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:raw_iron",
+    "minecraft:raw_gold",
+    "minecraft:raw_copper",
+    "minecraft:coal",
+    "minecraft:lapis_lazuli",
+    "minecraft:redstone",
+    "minecraft:quartz",
+    "minecraft:amethyst_shard",
+    {
+      "id": "#forge:raw_materials/tin",
+      "required": false
+    },
+    {
+      "id": "#forge:raw_materials/lead",
+      "required": false
+    },
+    {
+      "id": "#forge:raw_materials/silver",
+      "required": false
+    },
+    {
+      "id": "#forge:raw_materials/zinc",
+      "required": false
+    },
+    {
+      "id": "#forge:raw_materials/nickel",
+      "required": false
+    },
+    {
+      "id": "#forge:raw_materials/osmium",
+      "required": false
+    },
+    {
+      "id": "#forge:raw_materials/uranium",
+      "required": false
+    },
+    {
+      "id": "#forge:gems/ruby",
+      "required": false
+    },
+    {
+      "id": "#forge:gems/sapphire",
+      "required": false
+    },
+    {
+      "id": "create:raw_zinc",
+      "required": false
+    },
+    {
+      "id": "mekanism:raw_osmium",
+      "required": false
+    },
+    {
+      "id": "thermal:raw_tin",
+      "required": false
+    },
+    {
+      "id": "ae2:certus_quartz_crystal",
+      "required": false
+    }
+  ]
+}

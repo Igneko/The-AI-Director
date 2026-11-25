@@ -19,6 +19,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -108,6 +109,30 @@ public final class TaczGuns {
     /** Crea una pila de munición TaCZ del calibre indicado. */
     public static ItemStack ammoStack(ResourceLocation ammoId, int count) {
         return AmmoItemBuilder.create().setId(ammoId).setCount(count).build();
+    }
+
+    /**
+     * Una caja de munición de TaCZ de nivel diamante llena del calibre indicado. Si la caja no existe en esta
+     * versión de TaCZ, devuelve la misma cantidad en pilas sueltas.
+     */
+    public static List<ItemStack> fullAmmoBox(ResourceLocation ammoId) {
+        int stack = TimelessAPI.getCommonAmmoIndex(ammoId).map(i -> i.getStackSize()).orElse(64);
+        int level = com.tacz.guns.item.AmmoBoxItem.DIAMOND_LEVEL;
+        int capacity = stack * Math.max(1, com.tacz.guns.config.sync.SyncConfig.AMMO_BOX_STACK_SIZE.get()) * (level + 1);
+        try {
+            ItemStack box = new ItemStack(com.tacz.guns.init.ModItems.AMMO_BOX.get());
+            if (box.getItem() instanceof com.tacz.guns.api.item.IAmmoBox ammoBox) {
+                box = ammoBox.setAmmoLevel(box, level);
+                ammoBox.setAmmoId(box, ammoId);
+                ammoBox.setAmmoCount(box, capacity);
+                return List.of(box);
+            }
+        } catch (RuntimeException ignored) {
+            // Versión de TaCZ sin cajas de munición: pilas sueltas.
+        }
+        List<ItemStack> loose = new java.util.ArrayList<>();
+        for (int left = capacity; left > 0; left -= stack) loose.add(ammoStack(ammoId, Math.min(stack, left)));
+        return loose;
     }
 
     public static boolean usesDummyAmmo(ItemStack gunStack) {

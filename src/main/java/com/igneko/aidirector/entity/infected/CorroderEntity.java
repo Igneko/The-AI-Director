@@ -98,6 +98,7 @@ public class CorroderEntity extends SpecialInfectedEntity {
         }
         getLookControl().setLookAt(spitTarget, 60f, 60f);
         if (spitTicks == 10) {
+            getPersistentData().putBoolean(com.igneko.aidirector.core.achievement.Achievements.SPAT, true);
             AcidBallEntity ball = new AcidBallEntity(level(), this);
             Vec3 start = getEyePosition().add(getLookAngle().scale(0.6));
             ball.setPos(start.x, start.y, start.z);

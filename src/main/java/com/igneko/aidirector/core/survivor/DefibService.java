@@ -38,7 +38,48 @@ public final class DefibService {
     /** Jugadores que están reapareciendo por un desfibrilador (no hay que borrar su cuerpo antes de tiempo). */
     private static final Set<UUID> REVIVING = new HashSet<>();
 
+    /** Último tick en que alguien cargó el desfibrilador sobre cada jugador en muerte aparente. */
+    private static final Map<UUID, Long> CHARGING = new HashMap<>();
+
     public DefibService() {}
+
+    /** Un compañero está cargando el desfibrilador sobre {@code target}: su cuenta atrás se detiene. */
+    public static void markCharging(ServerPlayer target) {
+        CHARGING.put(target.getUUID(), target.level().getGameTime());
+    }
+
+    public static boolean isCharging(ServerPlayer target) {
+        Long last = CHARGING.get(target.getUUID());
+        return last != null && target.level().getGameTime() - last <= 6;
+    }
+
+    /**
+     * Reanima a un superviviente en muerte aparente (todavía conectado y "vivo", con la pantalla negra).
+     *
+     * @return false si ya no estaba en ese estado
+     */
+    public static boolean reviveFromLimbo(ServerPlayer target, @Nullable ServerPlayer by) {
+        SurvivorHealthData data = SurvivorCapability.get(target).orElse(null);
+        if (data == null || !data.isLimbo()) return false;
+        float health = Math.min(AIDirectorConfig.rules().maxHealth(), AIDirectorConfig.items().defibHealth());
+        data.reviveFromLimbo(AIDirectorConfig.rules(), health);
+        CHARGING.remove(target.getUUID());
+        SurvivorService.applyEffects(target, data, true);
+        SurvivorService.sync(target, data);
+
+        ServerLevel level = target.serverLevel();
+        level.playSound(null, target.getX(), target.getY(), target.getZ(), ModSounds.DEFIB_SHOCK.get(), SoundSource.PLAYERS, 1.2f, 1f);
+        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, target.getX(), target.getY() + 0.4, target.getZ(), 30, 0.4, 0.3, 0.4, 0.4);
+        com.igneko.aidirector.core.achievement.Achievements.onDefib(by, target, true);
+        if (by != null) {
+            SegmentStats.onRevive(by);
+            target.sendSystemMessage(Component.translatable("message.aidirector.defib.revived_by", by.getDisplayName())
+                    .withStyle(ChatFormatting.GREEN));
+            by.displayClientMessage(Component.translatable("message.aidirector.defib.done", target.getDisplayName())
+                    .withStyle(ChatFormatting.GREEN), true);
+        }
+        return true;
+    }
 
     @Nullable
     public static SurvivorBodyEntity bodyOf(ServerPlayer player) {
@@ -96,6 +137,10 @@ public final class DefibService {
         try {
             dead.setRespawnPosition(level.dimension(), BlockPos.containing(pos), yaw, true, false);
             fresh = level.getServer().getPlayerList().respawn(dead, false);
+            // Lo que hace el juego al pulsar "Reaparecer": la conexión pasa a controlar la entidad nueva.
+            // Sin esto, el cliente movía la entidad vieja (ya fuera del mundo) y los demás veían una
+            // imagen congelada del reanimado en el sitio del cuerpo, que además recibía los golpes.
+            if (fresh.connection != null) fresh.connection.player = fresh;
         } finally {
             REVIVING.remove(dead.getUUID());
         }
@@ -114,6 +159,7 @@ public final class DefibService {
         level.playSound(null, pos.x, pos.y, pos.z, ModSounds.DEFIB_SHOCK.get(), SoundSource.PLAYERS, 1.2f, 1f);
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, pos.x, pos.y + 0.6, pos.z, 30, 0.4, 0.4, 0.4, 0.4);
         if (by != null) {
+            com.igneko.aidirector.core.achievement.Achievements.onDefib(by, fresh, false);
             SegmentStats.onRevive(by);
             fresh.sendSystemMessage(Component.translatable("message.aidirector.defib.revived_by", by.getDisplayName())
                     .withStyle(ChatFormatting.GREEN));
@@ -129,5 +175,6 @@ public final class DefibService {
     public void onServerStopped(ServerStoppedEvent event) {
         BODIES.clear();
         REVIVING.clear();
+        CHARGING.clear();
     }
 }
