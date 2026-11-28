@@ -6,9 +6,21 @@ license="All rights reserved"
 modId="aidirector"
 version="1.0.0"
 displayName="The AI Director"
-authors="igneko"
+authors="Igneko"
+logoFile="aidirector_logo.png"
 description='''
-Overhaul táctico cooperativo estilo Left 4 Dead 2: AI Director adaptativo, salud híbrida, incapacitación y reanimación.
+A cooperative survival horror overhaul for you and your friends.
+
+An adaptive AI Director watches how your squad is doing and paces the whole run: it builds up tension, sends hordes and special infected when you get comfortable, and gives you room to breathe when you are on your last legs.
+
+- Survivor health: permanent and temporary health, getting downed, reviving your teammates, Black and White, apparent death and the defibrillator.
+- Eight special infected with their own models, sounds and abilities. They pounce, drag, ride, charge and spit, and they combine their attacks against you.
+- Safe rooms all over the world: seal the doors, set your checkpoint and listen to the field radio.
+- Landmarks to raid (a port with a cargo ship, a quarantine dome, a desert base) and an underground metro line with three stations.
+- The Last Stand: hold the sealed vault of Olympia against the final horde, with its own cinematic and soundtrack.
+- Molotovs, pipe bombs, bile jars, melee weapons, supply crates, an in-game almanac and more than fifty achievements.
+
+Built around TaCZ firearms. Made to be played together.
 '''
 
 [[dependencies.aidirector]]
